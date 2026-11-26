@@ -1,0 +1,122 @@
+# Data reference and synthetic methodology
+
+> **All data in UshuruLens is synthetic.** No real taxpayer, business or government data is
+> used, requested or imported. No connection to KRA, iTax or eTIMS exists or is intended.
+
+## Identifiers
+
+| Entity | Pattern | Example | Notes |
+| --- | --- | --- | --- |
+| Business | `SB-######` | `SB-000123` | visibly synthetic, 6 digits |
+| Transaction | `TX-########` | `TX-00001234` | visibly synthetic, 8 digits |
+| External (source) ref | `SRC-########` | `SRC-00004567` | may deliberately repeat (duplicate scenario) |
+| Flag | `FLG-######` | `FLG-000001` | assigned at analysis time |
+
+Business names are neutral and synthetic: `Demo Business 123`, `Sample Enterprise 456`, etc.
+Counties use Kenyan county **names as geographic labels only** — no addresses, coordinates or
+real business locations are implied.
+
+## Business fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `business_ref` | string | `SB-######`, unique |
+| `name` | string | synthetic |
+| `sector` | enum | Retail, Hospitality, Transport, Construction, Professional Services, Agriculture, Manufacturing, Wholesale |
+| `county` | string | e.g. Nairobi, Kisumu, Mombasa (labels) |
+| `size_category` | enum | micro, small, medium |
+| `registered_on` | date | synthetic registration date |
+| `registration_age_months` | int | derived |
+| `status` | enum | active / inactive (synthetic state) |
+
+## Transaction fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `transaction_ref` | string | `TX-########`, unique |
+| `external_ref` | string, nullable | source-system reference; may repeat |
+| `business_id` | int | FK |
+| `occurred_at` | timestamptz (UTC) | synthetic |
+| `amount` | decimal(18,2) | KES |
+| `declared_amount` | decimal(18,2), nullable | synthetic "declared" value, **not** a tax declaration |
+| `sector` | string | snapshot; validated/app-checked |
+| `payment_channel` | string, nullable | Cash, Card, Mobile, Bank Transfer, Other |
+| `status` | string, nullable | completed, pending, reversed |
+| `dataset_batch_id` | int | FK |
+
+## Generation methodology
+
+- **Seed**: default `42`; `random.Random(seed)` drives all randomness so output is
+  reproducible. `POST /api/v1/admin/seed` accepts a different seed for a fresh dataset.
+- **Volume defaults**: 300 businesses, 10,000 transactions over 9 months.
+- **Sector mix**: weighted (Retail and Hospitality largest) to look plausible.
+- **Business size**: micro (60%), small (30%), medium (10%) — invented proportions.
+- **Amount model**: log-normal-ish per sector, scaled by business size. Documented as
+  fabricated; it is not derived from any real source.
+- **Volume per business**: Poisson-ish monthly rate varying by size.
+- **Injected anomalies** (~4–6% of transactions) for rules: recorded/declared mismatch,
+  unusually large amounts, business activity spikes/drops, repeated external refs.
+- **Injected defects** (~2%) for data quality: missing fields, non-positive amount,
+  out-of-range dates, duplicate external refs, gross declared/recorded mismatch, invalid
+  categories, pre-registration transactions.
+
+## Dataset volumes actually used
+
+| Item | Default target |
+| --- | --- |
+| Businesses | 300 |
+| Transactions | ~10,000 |
+| Window | 9 months |
+| Intended flag rate | 3–8% |
+
+Exact counts for a given run are recorded on the `dataset_batches` row.
+
+## CSV import format (admin only)
+
+Administrators can load their own **synthetic** data via `POST /api/v1/admin/import-csv` or the
+**Import CSV** control on the *Dataset* page. The file is a single UTF-8 (optionally BOM) CSV
+with a `record_type` column holding `business` and `transaction` rows. Maximum 5 MB / 50 000
+rows. Never upload real taxpayer data (see `docs/LIMITATIONS.md`).
+
+| Column | Applies to | Required | Notes |
+| --- | --- | --- | --- |
+| `record_type` | both | yes | `business` or `transaction`. |
+| `business_ref` | both | yes | Stable id; transaction rows reference a `business_ref` defined by a business row. |
+| `name` | business | yes | Display name. |
+| `sector` | business | yes | Strict enum: Retail, Hospitality, Transport, Construction, Professional Services, Agriculture, Manufacturing, Wholesale. |
+| `county` | business | yes | County label. |
+| `size_category` | business | yes | Strict enum: micro, small, medium. |
+| `registered_on` | business | yes | ISO date, e.g. `2024-01-31`. |
+| `status` | both | no | Business status (`active`/`inactive`) on business rows; free text on transaction rows. |
+| `registration_age_months` | business | no | Integer; derived from `registered_on` when omitted. |
+| `transaction_ref` | transaction | yes | Unique across the whole database. |
+| `occurred_at` | transaction | yes | ISO date-time, e.g. `2025-04-01T09:30:00Z`. |
+| `amount` | transaction | yes | Recorded amount in KES; must be numeric. |
+| `declared_amount` | transaction | no | Numeric; drives the R01 / DQ05 checks. |
+| `external_ref` | transaction | no | Source-system reference (may repeat). |
+| `payment_channel` | transaction | no | Free text; validated by DQ06. |
+
+Minimal example (one business and one transaction):
+
+```csv
+record_type,business_ref,name,sector,county,size_category,registered_on,status,transaction_ref,occurred_at,amount,declared_amount,external_ref,payment_channel
+business,IMP-B000001,Imported Retail Ltd,Retail,Nairobi,micro,2023-01-15,active,,,,,,
+transaction,IMP-B000001,,,,,,,IMP-T0001,2025-04-01T09:30:00Z,1234.00,1234.00,SRC-1,Mobile
+```
+
+Business rows are validated strictly (their columns are real database enums); transaction
+categoricals are kept as free text so the normal data-quality checks (DQ01–DQ07) report bad
+values instead of the import silently failing. The import is **all-or-nothing** — one invalid
+row rejects the whole file with per-row error details — and `business_ref` / `transaction_ref`
+must not collide with references that already exist. On success the new batch becomes the
+active dataset (replacing the previous one) and, unless `run_analysis=false`, is analysed by
+the same rule engine as generated data. An `dataset.imported` audit entry records the filename
+and row counts.
+
+## Reset and retention (demo environment)
+
+- `POST /api/v1/admin/seed` adds a new dataset batch and deactivates the previous one.
+- `POST /api/v1/admin/reset-demo-data` **destructively** deletes synthetic data and re-seeds
+  (guarded by `USHURULENS_ALLOW_DEMO_RESET`, admin-only, audited).
+- Because all data is synthetic, there is no personal-data retention obligation; the demo
+  dataset may be deleted freely at any time.

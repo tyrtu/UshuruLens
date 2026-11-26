@@ -1,0 +1,92 @@
+import type { ReactNode } from "react";
+
+import type { ReviewStatus, Severity } from "../types";
+import { humanize } from "../lib/format";
+
+type Tone = "slate" | "blue" | "amber" | "green" | "red" | "violet";
+
+const TONES: Record<Tone, string> = {
+  slate: "bg-slate-100 text-slate-700 ring-slate-200",
+  blue: "bg-blue-50 text-blue-700 ring-blue-200",
+  amber: "bg-amber-50 text-amber-800 ring-amber-200",
+  green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  red: "bg-red-50 text-red-700 ring-red-200",
+  violet: "bg-violet-50 text-violet-700 ring-violet-200",
+};
+
+export function Badge({
+  tone = "slate",
+  children,
+  title,
+}: {
+  tone?: Tone;
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+const SEVERITY_TONES: Record<string, Tone> = {
+  low: "green",
+  medium: "amber",
+  high: "red",
+};
+
+const SEVERITY_LABELS: Record<string, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
+/** Rule-defined severity (an indicator, not a measure of wrongdoing). */
+export function SeverityBadge({ severity }: { severity: Severity | string | null | undefined }) {
+  if (!severity) return <span className="text-slate-400">—</span>;
+  const key = String(severity).toLowerCase();
+  return (
+    <Badge tone={SEVERITY_TONES[key] ?? "slate"} title={`Rule-defined severity: ${key}`}>
+      {SEVERITY_LABELS[key] ?? humanize(String(severity))}
+    </Badge>
+  );
+}
+
+const STATUS_TONES: Record<string, Tone> = {
+  OPEN: "blue",
+  IN_REVIEW: "amber",
+  RESOLVED: "green",
+  DISMISSED: "slate",
+  NONE: "slate",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  OPEN: "Open",
+  IN_REVIEW: "In review",
+  RESOLVED: "Resolved",
+  DISMISSED: "Dismissed",
+  NONE: "No flag",
+};
+
+export function StatusBadge({ status }: { status: ReviewStatus | string | null | undefined }) {
+  const key = status ? String(status) : "NONE";
+  return (
+    <Badge tone={STATUS_TONES[key] ?? "slate"}>{STATUS_LABELS[key] ?? humanize(key)}</Badge>
+  );
+}
+
+const OUTCOME_LABELS: Record<string, string> = {
+  NEEDS_MORE_INFORMATION: "Needs more information",
+  EXPLANATION_RECORDED: "Explanation recorded",
+  DATA_ISSUE: "Data issue",
+  NO_ACTION: "No action",
+};
+
+export function OutcomeBadge({ outcome }: { outcome: string | null | undefined }) {
+  if (!outcome) return <span className="text-slate-400">—</span>;
+  return <Badge tone="violet">{OUTCOME_LABELS[outcome] ?? humanize(outcome)}</Badge>;
+}

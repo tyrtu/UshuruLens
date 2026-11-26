@@ -1,0 +1,51 @@
+# UshuruLens — local stack (PostgreSQL primary target + API).
+#
+# Usage:
+#   docker compose up --build
+#   docker compose exec api python -m app.cli seed        # generate a synthetic dataset
+#   open http://localhost:8000/docs
+#
+# The API container runs `alembic upgrade head` on start, so the schema is created/updated
+# automatically. Seed a synthetic dataset afterwards with:
+#   docker compose exec api python -m app.cli seed
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ushurulens
+      POSTGRES_PASSWORD: ushurulens
+      POSTGRES_DB: ushurulens
+    ports:
+      - "5432:5432"
+    volumes:
+      - ushurulens-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ushurulens -d ushurulens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      USHURULENS_ENVIRONMENT: development
+      USHURULENS_DEBUG: "true"
+      USHURULENS_SECRET_KEY: ${USHURULENS_SECRET_KEY:-dev-only-insecure-secret-change-me}
+      USHURULENS_DATABASE_URL: postgresql+psycopg://ushurulens:ushurulens@db:5432/ushurulens
+      USHURULENS_CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+      USHURULENS_ALLOW_DEMO_RESET: "true"
+    ports:
+      - "8000:8000"
+    # Create the demo accounts and (if empty) a synthetic dataset on start.
+    command: >
+      sh -c "python -m alembic upgrade head &&
+             python -m app.cli init-db &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  ushurulens-pgdata:
