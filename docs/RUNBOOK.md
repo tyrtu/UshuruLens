@@ -1,5 +1,9 @@
 # Runbook
 
+<p align="center">
+  <img src="../frontend/public/assets/icons/icon-settings.png" alt="" width="56" />
+</p>
+
 Operational guide for running, seeding, migrating and troubleshooting UshuruLens locally.
 
 All commands assume the repository root is `ushurulens/`. Backend commands run from

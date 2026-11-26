@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Icon } from "./Icon";
+import { assetIcon, assetStatus } from "../lib/assets";
 import { ApiError } from "../lib/api";
 
 export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
@@ -25,13 +27,16 @@ export function EmptyState({
   title = "Nothing to show",
   message,
   action,
+  icon = assetIcon("icon-folder"),
 }: {
   title?: string;
   message?: string;
   action?: ReactNode;
+  icon?: string;
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center">
+      <Icon src={icon} className="h-10 w-10 opacity-70" />
       <p className="text-sm font-semibold text-slate-700">{title}</p>
       {message ? <p className="max-w-md text-sm text-slate-500">{message}</p> : null}
       {action}
@@ -65,7 +70,10 @@ export function ErrorState({
       role="alert"
       className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-800"
     >
-      <p className="font-semibold">{forbidden ? "Access denied" : title}</p>
+      <p className="flex items-center gap-2 font-semibold">
+        <Icon src={assetStatus("status-icon-error")} className="h-4 w-4" />
+        {forbidden ? "Access denied" : title}
+      </p>
       <p className="text-red-700">{messageFor(error)}</p>
       {onRetry && !forbidden ? (
         <button type="button" className="btn btn-secondary" onClick={onRetry}>

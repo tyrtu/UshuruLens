@@ -1,5 +1,9 @@
 # API reference
 
+<p align="center">
+  <img src="../frontend/public/assets/icons/icon-database.png" alt="" width="56" />
+</p>
+
 Base URL: `/api/v1` (health check at `/health`). OpenAPI/Swagger UI is served at `/docs`
 and the raw schema at `/openapi.json` when the app is running.
 

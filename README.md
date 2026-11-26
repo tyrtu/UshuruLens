@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="frontend/public/assets/logo/ushurulens-logo-full-flag-underline.png" alt="UshuruLens" width="380" />
+</p>
+
+<p align="center">
+  <img src="frontend/public/assets/graphics/brand-color-dots.png" alt="" width="120" />
+</p>
+
 # UshuruLens
 
 > Explainable analytics and case-review workflows built on **synthetic** revenue data.
@@ -18,6 +26,10 @@ portfolio/learning project, not a product.
   "risk score".
 - **Demo authentication only** (JWT + Argon2id). Not production-hardened. See
   [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+<p align="center">
+  <img src="frontend/public/assets/graphics/shield-lock.png" alt="" width="72" />
+</p>
 
 ## Screenshots
 
@@ -54,6 +66,10 @@ More in [`docs/images/`](docs/images/) (login, transactions, data quality, repor
 
 A **modular monolith**: one FastAPI app with clear module boundaries, and a React SPA that talks
 to it over `/api/v1`.
+
+<p align="center">
+  <img src="frontend/public/assets/graphics/database-network.png" alt="Modular monolith" width="180" />
+</p>
 
 ```mermaid
 flowchart LR
@@ -148,12 +164,12 @@ Clearly fake, local-only credentials (changeable via `.env`):
 ```powershell
 # Backend
 cd backend
-.\.venv\Scripts\python.exe -m pytest              # 40 tests
+.\.venv\Scripts\python.exe -m pytest              # 72 tests
 .\.venv\Scripts\python.exe -m ruff check app migrations
 
 # Frontend
 cd frontend
-npm test                                          # 49 tests
+npm test                                          # 51 tests
 npm run lint
 npm run build
 npm run test:e2e                                  # Playwright (backend must be running+seeded)

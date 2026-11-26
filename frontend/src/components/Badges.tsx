@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Icon } from "./Icon";
+import { assetStatus } from "../lib/assets";
 import type { ReviewStatus, Severity } from "../types";
 import { humanize } from "../lib/format";
 
@@ -18,16 +20,19 @@ export function Badge({
   tone = "slate",
   children,
   title,
+  icon,
 }: {
   tone?: Tone;
   children: ReactNode;
   title?: string;
+  icon?: string;
 }) {
   return (
     <span
       title={title}
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}
     >
+      {icon ? <Icon src={icon} className="h-3.5 w-3.5" /> : null}
       {children}
     </span>
   );
@@ -45,12 +50,22 @@ const SEVERITY_LABELS: Record<string, string> = {
   high: "High",
 };
 
+const SEVERITY_ICONS: Record<string, string> = {
+  low: assetStatus("status-icon-success"),
+  medium: assetStatus("status-icon-warning"),
+  high: assetStatus("status-icon-error"),
+};
+
 /** Rule-defined severity (an indicator, not a measure of wrongdoing). */
 export function SeverityBadge({ severity }: { severity: Severity | string | null | undefined }) {
   if (!severity) return <span className="text-slate-400">—</span>;
   const key = String(severity).toLowerCase();
   return (
-    <Badge tone={SEVERITY_TONES[key] ?? "slate"} title={`Rule-defined severity: ${key}`}>
+    <Badge
+      tone={SEVERITY_TONES[key] ?? "slate"}
+      title={`Rule-defined severity: ${key}`}
+      icon={SEVERITY_ICONS[key]}
+    >
       {SEVERITY_LABELS[key] ?? humanize(String(severity))}
     </Badge>
   );
@@ -72,10 +87,18 @@ const STATUS_LABELS: Record<string, string> = {
   NONE: "No flag",
 };
 
+const STATUS_ICONS: Record<string, string> = {
+  OPEN: assetStatus("status-icon-info"),
+  IN_REVIEW: assetStatus("status-icon-help"),
+  RESOLVED: assetStatus("status-icon-success"),
+};
+
 export function StatusBadge({ status }: { status: ReviewStatus | string | null | undefined }) {
   const key = status ? String(status) : "NONE";
   return (
-    <Badge tone={STATUS_TONES[key] ?? "slate"}>{STATUS_LABELS[key] ?? humanize(key)}</Badge>
+    <Badge tone={STATUS_TONES[key] ?? "slate"} icon={STATUS_ICONS[key]}>
+      {STATUS_LABELS[key] ?? humanize(key)}
+    </Badge>
   );
 }
 

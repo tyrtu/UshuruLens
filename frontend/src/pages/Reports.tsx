@@ -1,6 +1,8 @@
 import { useState } from "react";
 
+import { Icon } from "../components/Icon";
 import { downloadCsv } from "../lib/api";
+import { assetIcon } from "../lib/assets";
 
 interface ExportDefinition {
   title: string;
@@ -81,6 +83,7 @@ export function ReportsPage() {
               disabled={busy === definition.path}
               onClick={() => handleDownload(definition)}
             >
+              <Icon src={assetIcon("icon-download")} className="h-4 w-4" />
               {busy === definition.path ? "Exporting…" : "Download CSV"}
             </button>
           </section>

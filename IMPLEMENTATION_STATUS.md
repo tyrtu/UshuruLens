@@ -293,11 +293,42 @@ handling, protected routes, backend authorization and access-denied handling alr
 
 ---
 
+## Post-MVP — Branding & app assets
+
+Status: **complete (verified by frontend lint/tests/build)**
+
+- [x] Consolidated all brand artwork under `frontend/public/assets/` (served at `/assets/…`),
+      grouped into `logo/` (5 lockups/marks), `app-icons/` (5), `icons/` (27), `status/` (14),
+      `charts/` (5) and `graphics/` (7).
+- [x] Generated the favicon/app-icon set from the official mark (`favicon-16/32.png`,
+      `apple-touch-icon.png`, `icon-192/512.png`) and a 1200×630 social card (`og-image.png`).
+- [x] `index.html`: real PNG favicons + `site.webmanifest` + `theme-color` + Open Graph/Twitter
+      meta tags (replacing the old inline SVG favicon).
+- [x] `README.md`: full lockup shown at the top; header (`Layout.tsx`) and login page
+      (`Login.tsx`) use the brand logo.
+- [x] Full visual pass applying the pack inside the app UI (all icons decorative + `aria-hidden`,
+      so accessible names are unchanged):
+      - status/severity icons inside `StatusBadge`/`SeverityBadge` (`Badges.tsx`);
+      - icons on the top navigation items (`Layout.tsx`);
+      - empty-state illustration (with per-page override), error-state icon
+        (`States.tsx`) and a 404 illustration (`NotFound.tsx`);
+      - brand graphic panel on the login screen (`Login.tsx`);
+      - action icons on buttons: Dataset seed/analysis/reset/import/activate, Reports download,
+        Businesses search.
+- [x] Added shared helpers: `components/Icon.tsx` (decorative `<img>`) and
+      `lib/assets.ts` (asset path builders).
+- [x] Docs visuals: brand graphics in `README.md` (logo + dots divider, shield, architecture
+      graphic) and a small header graphic in `docs/API.md`, `docs/DATA.md`, `docs/TESTING.md`,
+      `docs/RUNBOOK.md`, `docs/LIMITATIONS.md` and `docs/architecture/system-architecture.md`;
+      corrected the README test counts to 72 (backend) / 51 (frontend).
+
+---
+
 ## Remaining / out of scope here
 
-- `git init` + fresh-clone verification — **not done**: the workspace is not a git repository
-  and initialising one is a user decision. Everything else needed for a clone-and-run flow is
-  in place (`README`/`RUNBOOK`, `.env.example`, lockfiles, CI).
+- Fresh-clone verification — **not run**: the repo is now initialized and pushed to
+  `https://github.com/tyrtu/UshuruLens`, but cloning into a clean directory and walking the
+  `README`/`RUNBOOK` setup steps end-to-end is still open.
 - Docker Compose / live PostgreSQL — cannot run on this machine (no Docker/Postgres);
   the compose file and the CI PostgreSQL job cover that path.
 - A stale duplicate build remains at the old fallback path

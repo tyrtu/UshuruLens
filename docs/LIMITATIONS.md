@@ -1,5 +1,9 @@
 # Limitations
 
+<p align="center">
+  <img src="../frontend/public/assets/graphics/shield-lock.png" alt="" width="72" />
+</p>
+
 UshuruLens is an **educational portfolio prototype**. This document states plainly what it is
 not, so the demo is not mistaken for a production revenue-compliance or case-management system.
 

@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { Badge } from "../components/Badges";
+import { Icon } from "../components/Icon";
 import { Pagination } from "../components/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { apiGet } from "../lib/api";
+import { assetIcon } from "../lib/assets";
 import { formatMoney, formatNumber, humanize } from "../lib/format";
 import type { BusinessListItem, FilterOptions, Paginated } from "../types";
 
@@ -125,6 +127,7 @@ export function BusinessesPage() {
             onChange={(event) => setSearchInput(event.target.value)}
           />
           <button type="submit" className="btn btn-primary">
+            <Icon src={assetIcon("icon-search")} className="h-4 w-4 brightness-0 invert" />
             Search
           </button>
         </form>

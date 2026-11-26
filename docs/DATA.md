@@ -1,5 +1,9 @@
 # Data reference and synthetic methodology
 
+<p align="center">
+  <img src="../frontend/public/assets/charts/line-chart.png" alt="" width="180" />
+</p>
+
 > **All data in UshuruLens is synthetic.** No real taxpayer, business or government data is
 > used, requested or imported. No connection to KRA, iTax or eTIMS exists or is intended.
 

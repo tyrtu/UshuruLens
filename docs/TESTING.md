@@ -1,5 +1,9 @@
 # Testing
 
+<p align="center">
+  <img src="../frontend/public/assets/icons/icon-checklist.png" alt="" width="56" />
+</p>
+
 UshuruLens is verified with four layers of tests. Everything below runs **locally** and in
 CI (`.github/workflows/ci.yml`). No test requires Docker or a real KRA/PostgreSQL service
 except the optional PostgreSQL CI job, which runs the same suite against a Postgres service

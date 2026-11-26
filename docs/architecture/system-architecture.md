@@ -1,5 +1,9 @@
 # System architecture
 
+<p align="center">
+  <img src="../../frontend/public/assets/graphics/dashboard-mockup.png" alt="" width="240" />
+</p>
+
 ## Overview
 
 UshuruLens is a **modular monolith**: one FastAPI backend, one React SPA, one relational

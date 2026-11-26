@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Badge } from "../components/Badges";
+import { Icon } from "../components/Icon";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { ApiError, apiGet, apiPost, uploadFile } from "../lib/api";
+import { assetIcon } from "../lib/assets";
 import { useAuth } from "../lib/auth";
 import { formatDateTime, formatNumber } from "../lib/format";
 import type {
@@ -175,6 +177,7 @@ export function DatasetsPage() {
         <EmptyState
           title="No dataset seeded"
           message="No active dataset. An administrator can seed synthetic data below."
+          icon={assetIcon("icon-database")}
         />
       ) : null}
 
@@ -279,6 +282,7 @@ export function DatasetsPage() {
                 disabled={!confirmSeed || seedMutation.isPending}
                 onClick={() => seedMutation.mutate()}
               >
+                <Icon src={assetIcon("icon-database")} className="h-4 w-4 brightness-0 invert" />
                 {seedMutation.isPending ? "Seeding…" : "Seed dataset"}
               </button>
             </div>
@@ -295,6 +299,7 @@ export function DatasetsPage() {
                   disabled={analyzeMutation.isPending}
                   onClick={() => analyzeMutation.mutate()}
                 >
+                  <Icon src={assetIcon("icon-trend-chart")} className="h-4 w-4" />
                   {analyzeMutation.isPending ? "Analysing…" : "Run analysis"}
                 </button>
               </div>
@@ -319,6 +324,7 @@ export function DatasetsPage() {
                   disabled={!confirmReset || resetMutation.isPending}
                   onClick={() => resetMutation.mutate()}
                 >
+                  <Icon src={assetIcon("icon-warning")} className="h-4 w-4" />
                   {resetMutation.isPending ? "Resetting…" : "Reset demo data"}
                 </button>
               </div>
@@ -366,6 +372,7 @@ export function DatasetsPage() {
               disabled={!confirmImport || !importFile || importMutation.isPending}
               onClick={() => importFile && importMutation.mutate(importFile)}
             >
+              <Icon src={assetIcon("icon-cloud-upload")} className="h-4 w-4 brightness-0 invert" />
               {importMutation.isPending ? "Importing…" : "Import CSV"}
             </button>
 
@@ -424,6 +431,7 @@ export function DatasetsPage() {
                           disabled={batch.is_active || activateMutation.isPending}
                           onClick={() => activateMutation.mutate(batch.id)}
                         >
+                          <Icon src={assetIcon("icon-checklist")} className="h-4 w-4" />
                           Activate
                         </button>
                       </td>
@@ -448,7 +456,11 @@ export function DatasetsPage() {
         ) : null}
         {runs.length === 0 && !runsQuery.isLoading ? (
           <div className="p-4">
-            <EmptyState title="No analysis runs" message="No analysis has been run yet." />
+            <EmptyState
+              title="No analysis runs"
+              message="No analysis has been run yet."
+              icon={assetIcon("icon-trend-chart")}
+            />
           </div>
         ) : null}
         {runs.length > 0 ? (
