@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.models.business import Business
 from app.models.flag import Flag
 from app.models.transaction import Transaction
-from app.repositories.filters import TRANSACTION_SORT_FIELDS, TransactionFilter
+from app.repositories.filters import TRANSACTION_SORT_FIELDS, TransactionFilter, sector_condition
 from app.utils.pagination import Page, paginate
 
 
@@ -50,7 +50,7 @@ def build_query(filters: TransactionFilter, *, batch_id: int | None = None) -> S
             )
         )
     if filters.sector:
-        stmt = stmt.where(Transaction.sector == filters.sector)
+        stmt = stmt.where(sector_condition(Transaction.sector, filters.sector))
     if filters.county:
         stmt = stmt.where(Business.county == filters.county)
     if filters.payment_channel:

@@ -27,7 +27,7 @@ class TransactionOut(BaseModel):
     id: int
     transaction_ref: str
     external_ref: str | None = None
-    occurred_at: datetime
+    occurred_at: datetime | None = None
     amount: Money
     declared_amount: OptMoney = None
     sector: str | None = None

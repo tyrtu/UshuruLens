@@ -264,10 +264,13 @@ Destructively removes synthetic data and re-seeds with defaults. Guarded by
 | `run_analysis` | bool | default `true` — run rules/DQ on the imported rows. |
 
 Imports **synthetic/demo data only** (never real taxpayer data). The CSV has one
-`record_type` column with `business` and `transaction` rows; see `docs/DATA.md` for the full
-column reference and `GET /api/v1/meta/...` for allowed enumerations. The import is
-**all-or-nothing**: any invalid row rejects the whole file with per-row `details`
-(`row`, `field`, `message`) and nothing is persisted. References (`business_ref`,
-`transaction_ref`) must be unique across the whole database — collisions are rejected with
-`400`. On success the new batch is activated, its analysis run is returned, and an
-`dataset.imported` audit entry records the filename and row counts.
+`record_type` column with `business`, `transaction` and `return` rows; see `docs/DATA.md` for
+the full column reference and `GET /api/v1/meta/...` for allowed enumerations. Genuinely
+missing values are accepted as-is (a blank business `sector` or transaction `occurred_at` is
+stored as NULL and reported by the data-quality checks). The import is **all-or-nothing for
+structural problems**: an unknown reference, an unparseable number or a duplicate id rejects
+the whole file with per-row `details` (`row`, `field`, `message`) and nothing is persisted.
+References (`business_ref`, `transaction_ref`, `return_ref`) must be unique across the whole
+database — collisions are rejected with `400`. On success the new batch is activated, its
+analysis run is returned, and an `dataset.imported` audit entry records the filename and row
+counts.

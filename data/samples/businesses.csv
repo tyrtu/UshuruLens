@@ -1,0 +1,301 @@
+business_id,business_name,sector,county,town,registration_year,business_size,record_status,synthetic_flag
+BUS-0001,Mwangaza Traders 001,Manufacturing,Kilifi,Malindi,2019,Small,Active,True
+BUS-0002,Pamoja Supplies 002,Retail,Nakuru,Nakuru,2015,Medium,Active,True
+BUS-0003,Harbor Enterprises 003,Manufacturing,Kilifi,Malindi,2017,Micro,Active,True
+BUS-0004,Acacia Enterprises 004,ICT,Nairobi,Westlands,2010,Small,Active,True
+BUS-0005,Peak Limited 005,,Nakuru,Nakuru,2016,Small,Active,True
+BUS-0006,Imara Agency 006,Manufacturing,Meru,Meru,2012,Small,Active,True
+BUS-0007,Soko Limited 007,Hospitality,Nakuru,Naivasha,2009,Medium,Active,True
+BUS-0008,Northstar Works 008,Retail,Nairobi,Kasarani,2025,Micro,Active,True
+BUS-0009,Savanna Solutions 009,Retail,Kisumu,Ahero,2021,Small,Active,True
+BUS-0010,Blue Works 010,Wholesale,Kiambu,Thika,2020,Micro,Active,True
+BUS-0011,Orbit Limited 011,Retail,Machakos,Athi River,2016,Micro,Active,True
+BUS-0012,Soko Agency 012,Transport,Nairobi,Nairobi,2010,Micro,Active,True
+BUS-0013,Blue Agency 013,Professional Services,Uasin Gishu,Eldoret,2009,Small,Active,True
+BUS-0014,Vertex Stores 014,Hospitality,Kilifi,Kilifi,2013,Micro,Active,True
+BUS-0015,Blue Traders 015,Retail,Kajiado,Kitengela,2022,Micro,Active,True
+BUS-0016,Blue Solutions 016,Transport,Kisumu,Kisumu,2011,Small,Active,True
+BUS-0017,Cedar Ventures 017,Hospitality,Uasin Gishu,Eldoret,2017,Micro,Active,True
+BUS-0018,Orbit Stores 018,Transport,Mombasa,Mombasa,2018,Micro,Active,True
+BUS-0019,Cedar Enterprises 019,Professional Services,Kilifi,Kilifi,2018,Small,Active,True
+BUS-0020,Pamoja Supplies 020,Wholesale,Meru,Meru,2019,Micro,Active,True
+BUS-0021,Cedar Agency 021,Retail,Uasin Gishu,Eldoret,2012,Small,Active,True
+BUS-0022,Twiga Traders 022,Retail,Kilifi,Kilifi,2015,Micro,Active,True
+BUS-0023,Twiga Works 023,Transport,Nairobi,Kasarani,2010,Small,Active,True
+BUS-0024,Imara Limited 024,Hospitality,Kiambu,Kiambu,2018,Small,Active,True
+BUS-0025,Milele Works 025,Retail,Nakuru,Naivasha,2009,Small,Active,True
+BUS-0026,Cedar Supplies 026,Retail,Mombasa,Mombasa,2009,Micro,Active,True
+BUS-0027,Harbor Agency 027,Professional Services,Kajiado,Kajiado,2016,Micro,Active,True
+BUS-0028,Green Works 028,Transport,Kajiado,Kajiado,2016,Micro,Active,True
+BUS-0029,Pamoja Supplies 029,Retail,Machakos,Athi River,2014,Medium,Active,True
+BUS-0030,Jirani Enterprises 030,Wholesale,Kiambu,Ruiru,2025,Medium,Active,True
+BUS-0031,Northstar Works 031,Professional Services,Kilifi,Kilifi,2022,Micro,Active,True
+BUS-0032,Tamu Limited 032,Agriculture,Uasin Gishu,Eldoret,2016,Micro,Active,True
+BUS-0033,Cedar Agency 033,Wholesale,Meru,Meru,2022,Micro,Active,True
+BUS-0034,Mwangaza Agency 034,Professional Services,Kilifi,Malindi,2018,Small,Active,True
+BUS-0035,Twiga Enterprises 035,Transport,Kilifi,Malindi,2010,Small,Active,True
+BUS-0036,Northstar Ventures 036,Hospitality,Uasin Gishu,Eldoret,2018,Micro,Active,True
+BUS-0037,Cedar Agency 037,Wholesale,Kajiado,Kitengela,2019,Micro,Active,True
+BUS-0038,Mwangaza Services 038,Retail,Meru,Meru,2010,Medium,Active,True
+BUS-0039,Orbit Supplies 039,Wholesale,Mombasa,Likoni,2019,Micro,Active,True
+BUS-0040,Acacia Limited 040,Construction,Meru,Meru,2018,Small,Active,True
+BUS-0041,Acacia Enterprises 041,Construction,Nyeri,Nyeri,2020,Medium,Active,True
+BUS-0042,Pamoja Traders 042,Construction,Kisumu,Kisumu,2016,Micro,Active,True
+BUS-0043,Blue Enterprises 043,Construction,Kakamega,Kakamega,2023,Micro,Active,True
+BUS-0044,Harbor Supplies 044,Agriculture,Kiambu,Ruiru,2015,Micro,Active,True
+BUS-0045,Milele Agency 045,Retail,Kilifi,Kilifi,2019,Micro,Active,True
+BUS-0046,Peak Limited 046,Professional Services,Kisumu,Ahero,2020,Small,Active,True
+BUS-0047,Harbor Solutions 047,Agriculture,Nakuru,Naivasha,2025,Micro,Active,True
+BUS-0048,Orbit Ventures 048,Hospitality,Uasin Gishu,Eldoret,2012,Small,Active,True
+BUS-0049,Pamoja Solutions 049,Wholesale,Kiambu,Thika,2011,Micro,Active,True
+BUS-0050,Acacia Limited 050,Wholesale,Machakos,Machakos,2025,Medium,Active,True
+BUS-0051,Pamoja Traders 051,Retail,Kakamega,Kakamega,2013,Medium,Active,True
+BUS-0052,Jirani Solutions 052,Professional Services,Kajiado,Kitengela,2015,Medium,Active,True
+BUS-0053,Twiga Enterprises 053,Construction,Nairobi,Ngara,2016,Small,Active,True
+BUS-0054,Cedar Ventures 054,Hospitality,Nakuru,Nakuru,2013,Micro,Active,True
+BUS-0055,Savanna Limited 055,Wholesale,Meru,Meru,2008,Micro,Active,True
+BUS-0056,Milele Works 056,Manufacturing,Nakuru,Nakuru,2024,Micro,Active,True
+BUS-0057,Mwangaza Works 057,Transport,Kiambu,Kiambu,2020,Micro,Active,True
+BUS-0058,Delta Ventures 058,Manufacturing,Uasin Gishu,Eldoret,2023,Medium,Active,True
+BUS-0059,Mwangaza Traders 059,Retail,Kilifi,Malindi,2024,Micro,Active,True
+BUS-0060,Twiga Enterprises 060,Professional Services,Kajiado,Kitengela,2008,Micro,Active,True
+BUS-0061,Imara Agency 061,Professional Services,Nakuru,Naivasha,2021,Micro,Active,True
+BUS-0062,Delta Supplies 062,Professional Services,Mombasa,Nyali,2018,Small,Active,True
+BUS-0063,Pamoja Enterprises 063,Retail,Nyeri,Nyeri,2018,Micro,Active,True
+BUS-0064,Mwangaza Traders 064,Construction,Meru,Meru,2024,Small,Active,True
+BUS-0065,Pamoja Supplies 065,Wholesale,Kiambu,Limuru,2025,Micro,Active,True
+BUS-0066,Milele Solutions 066,Transport,Nyeri,Nyeri,2024,Micro,Active,True
+BUS-0067,Northstar Works 067,Hospitality,Nairobi,Nairobi,2008,Small,Active,True
+BUS-0068,Cedar Ventures 068,Manufacturing,Uasin Gishu,Eldoret,2025,Micro,Active,True
+BUS-0069,Harbor Ventures 069,Retail,Uasin Gishu,Eldoret,2019,Small,Active,True
+BUS-0070,Kifaru Solutions 070,Wholesale,Nakuru,Nakuru,2009,Small,Active,True
+BUS-0071,Harbor Traders 071,Agriculture,Kakamega,Kakamega,2021,Micro,Active,True
+BUS-0072,Jirani Limited 072,Hospitality,Nairobi,Embakasi,2018,Small,Active,True
+BUS-0073,Peak Supplies 073,Hospitality,Meru,Meru,2017,Micro,Active,True
+BUS-0074,Blue Supplies 074,Manufacturing,Meru,Meru,2012,Micro,Active,True
+BUS-0075,Blue Solutions 075,Transport,Kakamega,Kakamega,2014,Small,Active,True
+BUS-0076,Green Solutions 076,Retail,Kiambu,Thika,2010,Medium,Active,True
+BUS-0077,Blue Works 077,Wholesale,Kakamega,Kakamega,2018,Micro,Active,True
+BUS-0078,Imara Stores 078,,Kisumu,Kisumu,2010,Micro,Active,True
+BUS-0079,Tamu Supplies 079,Transport,Kisumu,Ahero,2017,Micro,Active,True
+BUS-0080,Twiga Enterprises 080,Construction,Nyeri,Nyeri,2020,Small,Active,True
+BUS-0081,Vertex Limited 081,Retail,Nyeri,Nyeri,2016,Micro,Active,True
+BUS-0082,Harbor Solutions 082,Transport,Kiambu,Kiambu,2011,Micro,Active,True
+BUS-0083,Orbit Enterprises 083,Hospitality,Mombasa,Mombasa,2024,Micro,Active,True
+BUS-0084,Kifaru Supplies 084,Retail,Machakos,Athi River,2017,Medium,Active,True
+BUS-0085,Kifaru Limited 085,Manufacturing,Meru,Meru,2022,Medium,Active,True
+BUS-0086,Harbor Services 086,Manufacturing,Kilifi,Kilifi,2024,Small,Active,True
+BUS-0087,Cedar Enterprises 087,Retail,Mombasa,Mombasa,2022,Micro,Active,True
+BUS-0088,Harbor Supplies 088,Hospitality,Kajiado,Kajiado,2017,Micro,Active,True
+BUS-0089,Vertex Solutions 089,Wholesale,Kisumu,Ahero,2009,Micro,Active,True
+BUS-0090,Cedar Agency 090,Wholesale,Nakuru,Naivasha,2010,Micro,Active,True
+BUS-0091,Jirani Enterprises 091,Wholesale,Kisumu,Ahero,2015,Small,Active,True
+BUS-0092,Jirani Traders 092,ICT,Kisumu,Ahero,2014,Medium,Active,True
+BUS-0093,Cedar Supplies 093,Wholesale,Mombasa,Likoni,2016,Small,Active,True
+BUS-0094,Harbor Works 094,Manufacturing,Nyeri,Nyeri,2017,Small,Active,True
+BUS-0095,Blue Supplies 095,Wholesale,Kiambu,Thika,2011,Micro,Active,True
+BUS-0096,Green Agency 096,Agriculture,Machakos,Machakos,2021,Micro,Active,True
+BUS-0097,Savanna Traders 097,Retail,Uasin Gishu,Eldoret,2019,Micro,Active,True
+BUS-0098,Jirani Stores 098,Retail,Machakos,Machakos,2021,Medium,Active,True
+BUS-0099,Pamoja Enterprises 099,Transport,Kilifi,Malindi,2016,Small,Active,True
+BUS-0100,Delta Limited 100,Wholesale,Meru,Meru,2022,Small,Active,True
+BUS-0101,Northstar Supplies 101,Transport,Nakuru,Naivasha,2011,Small,Active,True
+BUS-0102,Northstar Stores 102,Hospitality,Nairobi,Embakasi,2011,Small,Active,True
+BUS-0103,Pamoja Services 103,Manufacturing,Kilifi,Kilifi,2017,Small,Active,True
+BUS-0104,Mwangaza Works 104,Retail,Kajiado,Kitengela,2016,Micro,Active,True
+BUS-0105,Pamoja Solutions 105,Transport,Nyeri,Nyeri,2021,Small,Active,True
+BUS-0106,Kifaru Solutions 106,Wholesale,Machakos,Machakos,2015,Medium,Active,True
+BUS-0107,Imara Works 107,Wholesale,Nairobi,Kasarani,2022,Micro,Active,True
+BUS-0108,Blue Services 108,Retail,Kisumu,Ahero,2014,Medium,Active,True
+BUS-0109,Peak Works 109,Hospitality,Kilifi,Malindi,2010,Small,Active,True
+BUS-0110,Mwangaza Services 110,Manufacturing,Nairobi,Westlands,2021,Micro,Active,True
+BUS-0111,Cedar Traders 111,Healthcare,Kakamega,Kakamega,2008,Medium,Active,True
+BUS-0112,Delta Stores 112,Agriculture,Kakamega,Kakamega,2020,Small,Active,True
+BUS-0113,Vertex Agency 113,Transport,Uasin Gishu,Eldoret,2008,Micro,Active,True
+BUS-0114,Green Solutions 114,Manufacturing,Uasin Gishu,Eldoret,2020,Micro,Active,True
+BUS-0115,Delta Traders 115,Hospitality,Nairobi,Ngara,2008,Medium,Active,True
+BUS-0116,Imara Stores 116,Retail,Meru,Meru,2013,Medium,Active,True
+BUS-0117,Twiga Limited 117,Wholesale,Kiambu,Kiambu,2022,Micro,Inactive,True
+BUS-0118,Mwangaza Services 118,Transport,Kilifi,Malindi,2023,Small,Active,True
+BUS-0119,Delta Stores 119,Agriculture,Kilifi,Malindi,2023,Micro,Active,True
+BUS-0120,Kifaru Agency 120,Manufacturing,Kajiado,Kitengela,2008,Micro,Active,True
+BUS-0121,Delta Works 121,Transport,Nakuru,Nakuru,2024,Micro,Active,True
+BUS-0122,Green Services 122,Transport,Kakamega,Kakamega,2008,Small,Active,True
+BUS-0123,Acacia Services 123,Manufacturing,Meru,Meru,2012,Small,Active,True
+BUS-0124,Delta Limited 124,Manufacturing,Nakuru,Naivasha,2009,Small,Active,True
+BUS-0125,Soko Ventures 125,Retail,Nyeri,Nyeri,2016,Micro,Active,True
+BUS-0126,Milele Supplies 126,Professional Services,Meru,Meru,2011,Small,Active,True
+BUS-0127,Peak Limited 127,Retail,Kisumu,Ahero,2022,Micro,Active,True
+BUS-0128,Pamoja Services 128,Professional Services,Kiambu,Ruiru,2021,Medium,Active,True
+BUS-0129,Savanna Traders 129,Retail,Nakuru,Nakuru,2009,Micro,Active,True
+BUS-0130,Milele Limited 130,Professional Services,Nakuru,Nakuru,2019,Micro,Active,True
+BUS-0131,Delta Limited 131,Retail,Nyeri,Nyeri,2014,Micro,Active,True
+BUS-0132,Tamu Ventures 132,Transport,Kajiado,Kajiado,2025,Small,Active,True
+BUS-0133,Savanna Traders 133,ICT,Nakuru,Nakuru,2017,Small,Active,True
+BUS-0134,Pamoja Supplies 134,Transport,Uasin Gishu,Eldoret,2013,Medium,Active,True
+BUS-0135,Harbor Solutions 135,Construction,Nairobi,Nairobi,2020,Micro,Active,True
+BUS-0136,Savanna Ventures 136,Retail,Nyeri,Nyeri,2015,Micro,Active,True
+BUS-0137,Vertex Agency 137,Hospitality,Nyeri,Nyeri,2022,Small,Active,True
+BUS-0138,Soko Supplies 138,Hospitality,Meru,Meru,2018,Micro,Active,True
+BUS-0139,Cedar Solutions 139,Wholesale,Nyeri,Nyeri,2024,Micro,Active,True
+BUS-0140,Milele Solutions 140,,Meru,Meru,2008,Small,Active,True
+BUS-0141,Blue Services 141,Professional Services,Nyeri,Nyeri,2017,Small,Active,True
+BUS-0142,Twiga Stores 142,Manufacturing,Kisumu,Kisumu,2019,Small,Active,True
+BUS-0143,Savanna Solutions 143,Transport,Mombasa,Nyali,2017,Micro,Active,True
+BUS-0144,Savanna Solutions 144,Agriculture,Kajiado,Kitengela,2014,Medium,Active,True
+BUS-0145,Delta Stores 145,Construction,Uasin Gishu,Eldoret,2012,Micro,Active,True
+BUS-0146,Jirani Solutions 146,Construction,Uasin Gishu,Eldoret,2022,Micro,Active,True
+BUS-0147,Green Traders 147,Manufacturing,Uasin Gishu,Eldoret,2022,Micro,Active,True
+BUS-0148,Acacia Stores 148,Retail,Nyeri,Nyeri,2009,Micro,Active,True
+BUS-0149,Delta Agency 149,Retail,Uasin Gishu,Eldoret,2015,Small,Active,True
+BUS-0150,Pamoja Services 150,Retail,Nyeri,Nyeri,2022,Small,Active,True
+BUS-0151,Acacia Works 151,Hospitality,Nyeri,Nyeri,2017,Medium,Active,True
+BUS-0152,Tamu Supplies 152,Wholesale,Kilifi,,2025,Small,Active,True
+BUS-0153,Vertex Agency 153,Hospitality,Mombasa,Mombasa,2024,Micro,Active,True
+BUS-0154,Green Limited 154,Construction,Uasin Gishu,Eldoret,2019,Micro,Active,True
+BUS-0155,Delta Supplies 155,Manufacturing,Kiambu,Limuru,2024,Small,Active,True
+BUS-0156,Jirani Services 156,Healthcare,Mombasa,Nyali,2025,Micro,Active,True
+BUS-0157,Imara Ventures 157,Hospitality,Machakos,Athi River,2013,Small,Active,True
+BUS-0158,Tamu Services 158,Hospitality,Machakos,Athi River,2009,Micro,Active,True
+BUS-0159,Blue Ventures 159,Agriculture,Kisumu,Kisumu,2024,Micro,Active,True
+BUS-0160,Harbor Traders 160,Construction,Kajiado,Kajiado,2008,Small,Active,True
+BUS-0161,Blue Traders 161,Retail,Nakuru,Nakuru,2012,Small,Active,True
+BUS-0162,Imara Traders 162,Transport,Nakuru,Nakuru,2012,Small,Active,True
+BUS-0163,Savanna Ventures 163,Retail,Nakuru,Nakuru,2021,Small,Active,True
+BUS-0164,Imara Ventures 164,Manufacturing,Kakamega,Kakamega,2014,Micro,Active,True
+BUS-0165,Northstar Limited 165,Agriculture,Machakos,Machakos,2014,Medium,Active,True
+BUS-0166,Kifaru Enterprises 166,Agriculture,Mombasa,Likoni,2017,Micro,Active,True
+BUS-0167,Kifaru Limited 167,Construction,Nairobi,Embakasi,2017,Micro,Active,True
+BUS-0168,Imara Enterprises 168,Transport,Uasin Gishu,Eldoret,2009,Micro,Active,True
+BUS-0169,Kifaru Limited 169,Retail,Kiambu,Thika,2012,Medium,Active,True
+BUS-0170,Jirani Stores 170,Wholesale,Kakamega,Kakamega,2008,Small,Active,True
+BUS-0171,Orbit Enterprises 171,Wholesale,Kilifi,Malindi,2011,Small,Active,True
+BUS-0172,Delta Ventures 172,Transport,Nairobi,Nairobi,2020,Micro,Active,True
+BUS-0173,Orbit Ventures 173,Agriculture,Uasin Gishu,Eldoret,2017,Medium,Active,True
+BUS-0174,Northstar Agency 174,Agriculture,Uasin Gishu,Eldoret,2020,Micro,Active,True
+BUS-0175,Harbor Ventures 175,Hospitality,Kakamega,,2019,Small,Active,True
+BUS-0176,Green Services 176,Healthcare,Uasin Gishu,Eldoret,2017,Micro,Active,True
+BUS-0177,Blue Services 177,Professional Services,Nakuru,Naivasha,2019,Micro,Active,True
+BUS-0178,Soko Limited 178,Manufacturing,Nakuru,Naivasha,2014,Micro,Active,True
+BUS-0179,Acacia Ventures 179,Hospitality,Machakos,Athi River,2013,Micro,Active,True
+BUS-0180,Milele Solutions 180,Retail,Mombasa,Nyali,2025,Small,Active,True
+BUS-0181,Twiga Services 181,ICT,Kisumu,Ahero,2016,Micro,Active,True
+BUS-0182,Acacia Agency 182,Retail,Meru,Meru,2022,Micro,Active,True
+BUS-0183,Pamoja Works 183,Professional Services,Kiambu,Limuru,2019,Small,Active,True
+BUS-0184,Pamoja Ventures 184,Manufacturing,Meru,Meru,2021,Micro,Active,True
+BUS-0185,Acacia Enterprises 185,Transport,Nyeri,Nyeri,2012,Micro,Active,True
+BUS-0186,Tamu Solutions 186,Professional Services,Nakuru,Naivasha,2023,Micro,Active,True
+BUS-0187,Green Stores 187,Agriculture,Kilifi,Malindi,2018,Micro,Active,True
+BUS-0188,Peak Stores 188,Wholesale,Meru,Meru,2020,Small,Active,True
+BUS-0189,Harbor Stores 189,Transport,Kajiado,Kajiado,2016,Micro,Active,True
+BUS-0190,Soko Services 190,Retail,Kajiado,Kajiado,2015,Micro,Active,True
+BUS-0191,Pamoja Enterprises 191,Professional Services,Kisumu,Kisumu,2015,Medium,Active,True
+BUS-0192,Mwangaza Agency 192,Hospitality,Machakos,Machakos,2022,Micro,Active,True
+BUS-0193,Imara Ventures 193,Healthcare,Nakuru,Naivasha,2023,Small,Active,True
+BUS-0194,Green Agency 194,Agriculture,Kajiado,Kajiado,2020,Micro,Active,True
+BUS-0195,Imara Services 195,Hospitality,Kiambu,Ruiru,2009,Micro,Active,True
+BUS-0196,Northstar Services 196,Hospitality,Machakos,Machakos,2009,Small,Active,True
+BUS-0197,Harbor Supplies 197,Hospitality,Kajiado,Kajiado,2023,Small,Active,True
+BUS-0198,Jirani Agency 198,Wholesale,Nairobi,Kasarani,2025,Medium,Active,True
+BUS-0199,Savanna Ventures 199,Wholesale,Kajiado,Kitengela,2024,Small,Active,True
+BUS-0200,Green Services 200,Transport,Nairobi,Embakasi,2024,Small,Active,True
+BUS-0201,Soko Stores 201,Wholesale,Nyeri,,2013,Micro,Active,True
+BUS-0202,Cedar Ventures 202,Wholesale,Nairobi,Nairobi,2013,Small,Active,True
+BUS-0203,Tamu Ventures 203,Manufacturing,Kiambu,Thika,2019,Micro,Inactive,True
+BUS-0204,Jirani Supplies 204,Professional Services,Kakamega,Kakamega,2015,Small,Active,True
+BUS-0205,Kifaru Enterprises 205,Manufacturing,Kakamega,Kakamega,2016,Small,Active,True
+BUS-0206,Harbor Works 206,Transport,Kiambu,Ruiru,2011,Medium,Active,True
+BUS-0207,Tamu Ventures 207,Hospitality,Meru,Meru,2010,Medium,Active,True
+BUS-0208,Green Works 208,Retail,Kisumu,Ahero,2008,Micro,Active,True
+BUS-0209,Vertex Traders 209,Hospitality,Kakamega,Kakamega,2012,Micro,Active,True
+BUS-0210,Imara Services 210,Retail,Nakuru,Nakuru,2017,Micro,Active,True
+BUS-0211,Pamoja Supplies 211,Professional Services,Mombasa,Likoni,2016,Micro,Active,True
+BUS-0212,Northstar Traders 212,Hospitality,Kiambu,Limuru,2011,Micro,Active,True
+BUS-0213,Vertex Ventures 213,Agriculture,Nyeri,Nyeri,2010,Micro,Active,True
+BUS-0214,Pamoja Services 214,Wholesale,Nairobi,Kasarani,2008,Micro,Active,True
+BUS-0215,Soko Enterprises 215,Manufacturing,Kajiado,Kitengela,2017,Micro,Active,True
+BUS-0216,Green Solutions 216,Construction,Kisumu,Ahero,2012,Small,Active,True
+BUS-0217,Harbor Solutions 217,Wholesale,Kiambu,Ruiru,2012,Micro,Active,True
+BUS-0218,Savanna Enterprises 218,Professional Services,Kisumu,Kisumu,2024,Micro,Active,True
+BUS-0219,Kifaru Limited 219,Retail,Mombasa,Likoni,2008,Micro,Active,True
+BUS-0220,Kifaru Ventures 220,Retail,Kakamega,Kakamega,2024,Micro,Active,True
+BUS-0221,Kifaru Works 221,Wholesale,Nyeri,Nyeri,2009,Small,Active,True
+BUS-0222,Harbor Ventures 222,Retail,Meru,Meru,2018,Small,Active,True
+BUS-0223,Vertex Traders 223,Retail,Kiambu,Limuru,2024,Small,Active,True
+BUS-0224,Twiga Limited 224,Agriculture,Kajiado,Kajiado,2021,Micro,Active,True
+BUS-0225,Blue Solutions 225,Healthcare,Nairobi,Ngara,2009,Small,Active,True
+BUS-0226,Acacia Services 226,Manufacturing,Kakamega,Kakamega,2014,Small,Active,True
+BUS-0227,Milele Agency 227,Hospitality,Mombasa,Likoni,2019,Micro,Active,True
+BUS-0228,Cedar Supplies 228,Wholesale,Nyeri,Nyeri,2013,Micro,Active,True
+BUS-0229,Milele Enterprises 229,Professional Services,Kilifi,Malindi,2023,Small,Active,True
+BUS-0230,Delta Stores 230,Agriculture,Machakos,Athi River,2020,Small,Active,True
+BUS-0231,Mwangaza Supplies 231,Retail,Kilifi,Malindi,2020,Micro,Active,True
+BUS-0232,Milele Services 232,Healthcare,Uasin Gishu,Eldoret,2020,Micro,Active,True
+BUS-0233,Jirani Ventures 233,Healthcare,Meru,Meru,2018,Micro,Active,True
+BUS-0234,Cedar Stores 234,Agriculture,Machakos,Machakos,2018,Small,Active,True
+BUS-0235,Peak Traders 235,Wholesale,Uasin Gishu,Eldoret,2020,Small,Active,True
+BUS-0236,Jirani Solutions 236,Transport,Uasin Gishu,Eldoret,2008,Small,Active,True
+BUS-0237,Milele Ventures 237,Transport,Kakamega,Kakamega,2010,Small,Active,True
+BUS-0238,Cedar Agency 238,Transport,Nakuru,Nakuru,2012,Small,Active,True
+BUS-0239,Soko Ventures 239,Professional Services,Kisumu,Kisumu,2017,Small,Active,True
+BUS-0240,Vertex Solutions 240,Healthcare,Nairobi,Westlands,2021,Micro,Active,True
+BUS-0241,Harbor Traders 241,Retail,Kisumu,Ahero,2008,Small,Active,True
+BUS-0242,Pamoja Enterprises 242,Retail,Kiambu,Limuru,2022,Medium,Active,True
+BUS-0243,Savanna Ventures 243,Professional Services,Kiambu,Kiambu,2016,Medium,Active,True
+BUS-0244,Cedar Works 244,Retail,Meru,Meru,2010,Small,Active,True
+BUS-0245,Pamoja Ventures 245,Retail,Nyeri,Nyeri,2014,Small,Active,True
+BUS-0246,Imara Limited 246,Hospitality,Uasin Gishu,Eldoret,2016,Micro,Active,True
+BUS-0247,Cedar Works 247,Professional Services,Kiambu,Kiambu,2017,Small,Active,True
+BUS-0248,Cedar Traders 248,Agriculture,Meru,Meru,2022,Small,Active,True
+BUS-0249,Kifaru Limited 249,Retail,Kajiado,Kajiado,2008,Small,Active,True
+BUS-0250,Soko Agency 250,Healthcare,Mombasa,Nyali,2011,Micro,Active,True
+BUS-0251,Twiga Agency 251,Agriculture,Machakos,Athi River,2019,Micro,Active,True
+BUS-0252,Twiga Solutions 252,Transport,Nyeri,Nyeri,2015,Micro,Active,True
+BUS-0253,Tamu Solutions 253,ICT,Kakamega,Kakamega,2017,Micro,Active,True
+BUS-0254,Twiga Ventures 254,Hospitality,Nairobi,Embakasi,2016,Micro,Active,True
+BUS-0255,Savanna Ventures 255,Professional Services,Uasin Gishu,Eldoret,2008,Medium,Active,True
+BUS-0256,Peak Limited 256,Retail,Mombasa,Nyali,2014,Small,Active,True
+BUS-0257,Soko Enterprises 257,Wholesale,Kiambu,Limuru,2016,Micro,Active,True
+BUS-0258,Savanna Works 258,Hospitality,Nairobi,Westlands,2011,Micro,Active,True
+BUS-0259,Milele Services 259,Construction,Kiambu,Kiambu,2009,Small,Active,True
+BUS-0260,Tamu Enterprises 260,Retail,Kakamega,Kakamega,2025,Micro,Active,True
+BUS-0261,Harbor Works 261,Professional Services,Kilifi,Malindi,2013,Medium,Active,True
+BUS-0262,Milele Agency 262,Healthcare,Kilifi,Kilifi,2023,Medium,Active,True
+BUS-0263,Blue Solutions 263,Retail,Kakamega,Kakamega,2024,Small,Active,True
+BUS-0264,Blue Works 264,Manufacturing,Nakuru,Nakuru,2013,Small,Active,True
+BUS-0265,Mwangaza Ventures 265,Retail,Kilifi,Kilifi,2009,Micro,Active,True
+BUS-0266,Kifaru Traders 266,Transport,Kajiado,Kitengela,2012,Small,Active,True
+BUS-0267,Jirani Services 267,Hospitality,Machakos,Athi River,2023,Small,Active,True
+BUS-0268,Delta Supplies 268,Retail,Machakos,Machakos,2015,Medium,Active,True
+BUS-0269,Delta Limited 269,Agriculture,Meru,Meru,2021,Micro,Active,True
+BUS-0270,Northstar Enterprises 270,Retail,Mombasa,Likoni,2009,Micro,Active,True
+BUS-0271,Vertex Solutions 271,Wholesale,Uasin Gishu,Eldoret,2023,Small,Active,True
+BUS-0272,Savanna Solutions 272,Wholesale,Kakamega,Kakamega,2020,Small,Active,True
+BUS-0273,Cedar Ventures 273,Wholesale,Kilifi,Malindi,2013,Medium,Active,True
+BUS-0274,Acacia Ventures 274,Manufacturing,Kilifi,Malindi,2010,Micro,Active,True
+BUS-0275,Harbor Supplies 275,Construction,Kilifi,Kilifi,2015,Micro,Active,True
+BUS-0276,Orbit Limited 276,Retail,Nyeri,Nyeri,2017,Medium,Active,True
+BUS-0277,Delta Services 277,ICT,Kilifi,Malindi,2010,Small,Active,True
+BUS-0278,Imara Works 278,Wholesale,Kisumu,Ahero,2010,Micro,Active,True
+BUS-0279,Pamoja Works 279,Agriculture,Kiambu,Kiambu,2008,Small,Active,True
+BUS-0280,Kifaru Services 280,Hospitality,Kakamega,Kakamega,2013,Small,Active,True
+BUS-0281,Tamu Services 281,Healthcare,Kilifi,Kilifi,2010,Small,Active,True
+BUS-0282,Jirani Limited 282,Retail,Kakamega,Kakamega,2022,Medium,Active,True
+BUS-0283,Pamoja Limited 283,Retail,Kisumu,Ahero,2024,Small,Active,True
+BUS-0284,Imara Limited 284,Professional Services,Nakuru,Naivasha,2014,Small,Active,True
+BUS-0285,Savanna Enterprises 285,ICT,Kilifi,Kilifi,2017,Small,Active,True
+BUS-0286,Soko Traders 286,Healthcare,Kisumu,Ahero,2015,Micro,Active,True
+BUS-0287,Savanna Enterprises 287,Hospitality,Kajiado,Kajiado,2022,Micro,Active,True
+BUS-0288,Delta Supplies 288,Hospitality,Machakos,Machakos,2010,Medium,Active,True
+BUS-0289,Harbor Stores 289,Professional Services,Mombasa,Likoni,2020,Small,Active,True
+BUS-0290,Cedar Supplies 290,Construction,Meru,Meru,2016,Medium,Active,True
+BUS-0291,Kifaru Stores 291,Retail,Nyeri,Nyeri,2009,Small,Active,True
+BUS-0292,Blue Supplies 292,Hospitality,Nyeri,Nyeri,2020,Medium,Active,True
+BUS-0293,Tamu Agency 293,Healthcare,Kilifi,Malindi,2016,Small,Active,True
+BUS-0294,Tamu Traders 294,ICT,Kiambu,Kiambu,2017,Micro,Active,True
+BUS-0295,Mwangaza Ventures 295,Hospitality,Meru,Meru,2024,Small,Active,True
+BUS-0296,Cedar Limited 296,Agriculture,Kilifi,Malindi,2018,Micro,Active,True
+BUS-0297,Orbit Enterprises 297,Wholesale,Kilifi,Kilifi,2020,Micro,Active,True
+BUS-0298,Acacia Limited 298,Retail,Nyeri,Nyeri,2015,Small,Active,True
+BUS-0299,Pamoja Enterprises 299,Transport,Kakamega,Kakamega,2013,Micro,Active,True
+BUS-0300,Kifaru Works 300,Manufacturing,Kajiado,,2008,Small,Active,True

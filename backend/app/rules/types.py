@@ -18,7 +18,7 @@ class TxnRecord:
     transaction_ref: str
     external_ref: str | None
     business_id: int
-    occurred_at: datetime
+    occurred_at: datetime | None
     amount: Decimal
     declared_amount: Decimal | None
     sector: str | None
@@ -33,7 +33,7 @@ class BusinessRecord:
     id: int
     business_ref: str
     name: str
-    sector: str
+    sector: str | None
     size_category: str
     registered_on: date
 

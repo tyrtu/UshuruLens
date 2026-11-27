@@ -26,6 +26,8 @@ class ErrorCode:
     FORBIDDEN = "FORBIDDEN"
     NOT_FOUND = "NOT_FOUND"
     CONFLICT = "CONFLICT"
+    # An import whose references already exist: recoverable by confirming a replace.
+    IMPORT_CONFLICTS = "IMPORT_CONFLICTS"
     VALIDATION_ERROR = "VALIDATION_ERROR"
     RATE_LIMITED = "RATE_LIMITED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
@@ -64,8 +66,13 @@ def not_found(message: str = "Resource not found.") -> ApiError:
     return ApiError(status.HTTP_404_NOT_FOUND, ErrorCode.NOT_FOUND, message)
 
 
-def conflict(message: str) -> ApiError:
-    return ApiError(status.HTTP_409_CONFLICT, ErrorCode.CONFLICT, message)
+def conflict(
+    message: str,
+    details: list[dict[str, Any]] | None = None,
+    *,
+    code: str = ErrorCode.CONFLICT,
+) -> ApiError:
+    return ApiError(status.HTTP_409_CONFLICT, code, message, details)
 
 
 def rate_limited(message: str = "Too many requests. Please try again later.") -> ApiError:

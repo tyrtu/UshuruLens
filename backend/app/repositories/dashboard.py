@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.models.business import Business
 from app.models.flag import Flag
 from app.models.transaction import Transaction
+from app.repositories.filters import sector_condition
 from app.repositories.transactions import day_end, day_start
 
 
@@ -57,7 +58,7 @@ def _txn_conditions(scope: DashboardScope) -> list:
     if scope.date_to is not None:
         conditions.append(Transaction.occurred_at < day_end(scope.date_to))
     if scope.sector:
-        conditions.append(Transaction.sector == scope.sector)
+        conditions.append(sector_condition(Transaction.sector, scope.sector))
     if scope.county:
         conditions.append(Business.county == scope.county)
     return conditions
@@ -68,7 +69,7 @@ def _flag_conditions(scope: DashboardScope) -> list:
     if scope.flag_status:
         conditions.append(Flag.status == scope.flag_status)
     if scope.sector:
-        conditions.append(Business.sector == scope.sector)
+        conditions.append(sector_condition(Business.sector, scope.sector))
     if scope.county:
         conditions.append(Business.county == scope.county)
     if scope.date_from is not None or scope.date_to is not None:

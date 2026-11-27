@@ -14,7 +14,7 @@ class BusinessOut(ORMModel):
     id: int
     business_ref: str
     name: str
-    sector: EnumStr
+    sector: EnumStr | None = None
     county: str
     size_category: EnumStr
     registered_on: date
@@ -28,7 +28,7 @@ class BusinessBrief(ORMModel):
     id: int
     business_ref: str
     name: str
-    sector: EnumStr
+    sector: EnumStr | None = None
     county: str
     size_category: EnumStr
     status: EnumStr
@@ -40,7 +40,7 @@ class BusinessListItem(BaseModel):
     id: int
     business_ref: str
     name: str
-    sector: EnumStr
+    sector: EnumStr | None = None
     county: str
     size_category: EnumStr
     status: EnumStr

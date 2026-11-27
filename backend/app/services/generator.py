@@ -121,7 +121,7 @@ class GeneratorConfig:
 class BusinessSeed:
     business_ref: str
     name: str
-    sector: str
+    sector: str | None
     county: str
     size_category: str
     registered_on: date
@@ -134,12 +134,27 @@ class TransactionSeed:
     transaction_ref: str
     external_ref: str | None
     business_ref: str
-    occurred_at: datetime
+    occurred_at: datetime | None
     amount: Decimal
     declared_amount: Decimal | None
     sector: str | None
     payment_channel: str | None
     status: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class ReturnSeed:
+    """A declared monthly return (reference data; produced only by CSV import)."""
+
+    return_ref: str
+    business_ref: str
+    period: str
+    reported_turnover: Decimal
+    computed_transaction_total: Decimal | None
+    illustrative_tax_due: Decimal | None
+    payment_amount: Decimal | None
+    filing_status: str | None
+    filing_date: date | None
 
 
 @dataclass(slots=True)
@@ -149,6 +164,7 @@ class GeneratedDataset:
     window_end: datetime
     businesses: list[BusinessSeed] = field(default_factory=list)
     transactions: list[TransactionSeed] = field(default_factory=list)
+    returns: list[ReturnSeed] = field(default_factory=list)
 
     @property
     def counts(self) -> dict[str, object]:
@@ -156,6 +172,7 @@ class GeneratedDataset:
             **self.config.to_metadata(),
             "businesses": len(self.businesses),
             "transactions": len(self.transactions),
+            "returns": len(self.returns),
             "window_start": self.window_start.date().isoformat(),
             "window_end": self.window_end.date().isoformat(),
             # Full timestamps let the analysis stage derive its "as-of" reference date.

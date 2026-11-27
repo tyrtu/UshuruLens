@@ -6,6 +6,7 @@ from app.models.business import Business
 from app.models.data_quality import DataQualityFinding
 from app.models.dataset import DatasetBatch
 from app.models.flag import Flag, FlagRuleMatch
+from app.models.monthly_return import MonthlyReturn
 from app.models.review import ReviewEvent
 from app.models.transaction import Transaction
 from app.models.user import User
@@ -18,6 +19,7 @@ __all__ = [
     "DatasetBatch",
     "Flag",
     "FlagRuleMatch",
+    "MonthlyReturn",
     "ReviewEvent",
     "Transaction",
     "User",

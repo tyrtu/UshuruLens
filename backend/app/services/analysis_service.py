@@ -99,7 +99,11 @@ def load_records(
             id=b.id,
             business_ref=b.business_ref,
             name=b.name,
-            sector=str(b.sector.value if hasattr(b.sector, "value") else b.sector),
+            sector=(
+                None
+                if b.sector is None
+                else str(b.sector.value if hasattr(b.sector, "value") else b.sector)
+            ),
             size_category=str(
                 b.size_category.value if hasattr(b.size_category, "value") else b.size_category
             ),
@@ -136,8 +140,13 @@ def load_records(
     return txns, businesses
 
 
-def _as_utc(value: datetime) -> datetime:
-    """SQLite returns naive datetimes; treat stored values as UTC consistently."""
+def _as_utc(value: datetime | None) -> datetime | None:
+    """SQLite returns naive datetimes; treat stored values as UTC consistently.
+
+    A missing date is preserved as ``None`` (never fabricated) and reported by DQ03.
+    """
+    if value is None:
+        return None
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value

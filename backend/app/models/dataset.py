@@ -11,6 +11,7 @@ from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from app.models.business import Business
+    from app.models.monthly_return import MonthlyReturn
     from app.models.transaction import Transaction
 
 
@@ -28,6 +29,9 @@ class DatasetBatch(Base, TimestampMixin):
         back_populates="dataset_batch", cascade="all, delete-orphan", passive_deletes=True
     )
     transactions: Mapped[list[Transaction]] = relationship(
+        back_populates="dataset_batch", cascade="all, delete-orphan", passive_deletes=True
+    )
+    returns: Mapped[list[MonthlyReturn]] = relationship(
         back_populates="dataset_batch", cascade="all, delete-orphan", passive_deletes=True
     )
 

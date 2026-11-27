@@ -11,7 +11,7 @@ from app.models.flag import Flag, FlagRuleMatch
 from app.models.review import ReviewEvent
 from app.models.transaction import Transaction
 from app.models.user import User
-from app.repositories.filters import FLAG_SORT_FIELDS, FlagFilter
+from app.repositories.filters import FLAG_SORT_FIELDS, FlagFilter, sector_condition
 from app.repositories.transactions import day_end, day_start
 from app.utils.pagination import Page, paginate
 
@@ -70,7 +70,7 @@ def build_query(filters: FlagFilter, *, batch_id: int | None = None) -> Select:
     if filters.scope:
         stmt = stmt.where(Flag.scope == filters.scope)
     if filters.sector:
-        stmt = stmt.where(Business.sector == filters.sector)
+        stmt = stmt.where(sector_condition(Business.sector, filters.sector))
     if filters.county:
         stmt = stmt.where(Business.county == filters.county)
     if filters.business_id is not None:

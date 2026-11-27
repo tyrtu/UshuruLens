@@ -167,6 +167,22 @@ def test_dq03_flags_future_dates() -> None:
     assert "DQ03" in _dq([future])
 
 
+def test_dq03_flags_missing_date() -> None:
+    txn = TxnRecord(
+        id=1,
+        transaction_ref="TXN-0001",
+        external_ref=None,
+        business_id=1,
+        occurred_at=None,
+        amount=Decimal("10.00"),
+        declared_amount=None,
+        sector="Retail",
+        payment_channel="Cash",
+        status="completed",
+    )
+    assert "DQ03" in _dq([txn])
+
+
 def test_clean_record_has_no_findings() -> None:
     clean = make_txn(1, occurred_at=NOW - timedelta(days=1))
     assert _dq([clean]) == []
@@ -259,6 +275,21 @@ def test_csv_import_allows_nonpositive_amount_for_dq02() -> None:
         _csv(BUSINESS_ROW, _txn_row("TXN-0001", amount="0.00"))
     )
     assert dataset.transactions[0].amount == Decimal("0.00")
+
+
+def test_csv_import_keeps_blank_business_sector_as_null() -> None:
+    blank_sector = "business,SB-000001,Demo Retail Ltd,,Nairobi,micro,2023-01-15,active,,,,,,"
+    dataset = import_service.build_dataset_from_csv(_csv(blank_sector, _txn_row("TXN-0001")))
+    assert dataset.businesses[0].sector is None
+
+
+def test_csv_import_keeps_blank_transaction_date_as_null() -> None:
+    dataset = import_service.build_dataset_from_csv(
+        _csv(BUSINESS_ROW, _txn_row("TXN-0001", occurred=""))
+    )
+    assert dataset.transactions[0].occurred_at is None
+    # With no dated rows the window falls back to "now" instead of failing.
+    assert dataset.window_start == dataset.window_end
 
 
 @pytest.mark.parametrize(

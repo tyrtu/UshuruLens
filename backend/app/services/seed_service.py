@@ -21,6 +21,7 @@ from app.models.business import Business
 from app.models.data_quality import DataQualityFinding
 from app.models.dataset import DatasetBatch
 from app.models.flag import Flag, FlagRuleMatch
+from app.models.monthly_return import MonthlyReturn
 from app.models.review import ReviewEvent
 from app.models.transaction import Transaction
 from app.models.user import User
@@ -155,6 +156,24 @@ def create_dataset(
     ]
     db.execute(insert(Transaction), transaction_rows)
 
+    if dataset.returns:
+        return_rows = [
+            {
+                "return_ref": r.return_ref,
+                "business_id": id_by_ref[r.business_ref],
+                "period": r.period,
+                "reported_turnover": r.reported_turnover,
+                "computed_transaction_total": r.computed_transaction_total,
+                "illustrative_tax_due": r.illustrative_tax_due,
+                "payment_amount": r.payment_amount,
+                "filing_status": r.filing_status,
+                "filing_date": r.filing_date,
+                "dataset_batch_id": batch.id,
+            }
+            for r in dataset.returns
+        ]
+        db.execute(insert(MonthlyReturn), return_rows)
+
     record_audit(
         db,
         action=audit_action,
@@ -254,6 +273,7 @@ def reset_data(
     db.execute(delete(Flag))
     db.execute(delete(DataQualityFinding))
     db.execute(delete(AnalysisRun))
+    db.execute(delete(MonthlyReturn))
     db.execute(delete(Transaction))
     db.execute(delete(Business))
     db.execute(delete(DatasetBatch))

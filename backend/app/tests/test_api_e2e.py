@@ -411,15 +411,32 @@ def test_admin_csv_import_replaces_active_dataset(
     assert after["label"].startswith("import-demo-")
 
 
-def test_csv_import_rejects_refs_that_already_exist(
+def test_csv_import_reports_ref_conflicts_for_confirmation(
     client: TestClient, admin_token: str, seeded
 ) -> None:
-    """Refs are globally unique, so an import must not reuse an existing reference."""
+    """Re-importing existing refs is a confirmable conflict, not a silent hard rejection."""
     colliding = IMPORT_CSV.replace("IMP-B000001", "SB-000001")
     response = _post_csv(client, admin_token, colliding)
-    assert response.status_code == 400
-    details = response.json()["error"]["details"]
-    assert any(detail["field"] == "business_ref" for detail in details)
+    assert response.status_code == 409
+    body = response.json()["error"]
+    assert body["code"] == "IMPORT_CONFLICTS"
+    assert any(detail["field"] == "business_ref" for detail in body["details"])
+
+
+def test_csv_import_replace_confirmed_clears_and_reimports(
+    client: TestClient, admin_token: str, seeded
+) -> None:
+    """Confirming the replace clears the previous dataset and imports the uploaded file."""
+    colliding = IMPORT_CSV.replace("IMP-B000001", "SB-000001")
+    response = _post_csv(client, admin_token, colliding, replace="true")
+    assert response.status_code == 200, response.text
+    assert response.json()["dataset"]["is_active"] is True
+
+    summary = client.get("/api/v1/dashboard/summary", headers=auth_header(admin_token))
+    assert summary.status_code == 200, summary.text
+    kpis = summary.json()["kpis"]
+    assert kpis["total_businesses"] == 1
+    assert kpis["total_transactions"] == 1
 
 
 # --------------------------------------------------------------------------- #

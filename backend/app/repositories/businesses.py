@@ -12,7 +12,7 @@ from app.core.enums import ReviewStatus, Severity
 from app.models.business import Business
 from app.models.flag import Flag
 from app.models.transaction import Transaction
-from app.repositories.filters import BUSINESS_SORT_FIELDS, BusinessFilter
+from app.repositories.filters import BUSINESS_SORT_FIELDS, BusinessFilter, sector_condition
 from app.utils.pagination import Page, paginate
 
 # Review statuses that count as "still open" for the profile's open-indicator KPI.
@@ -41,7 +41,7 @@ def build_query(filters: BusinessFilter, *, batch_id: int | None = None) -> Sele
             )
         )
     if filters.sector:
-        stmt = stmt.where(Business.sector == filters.sector)
+        stmt = stmt.where(sector_condition(Business.sector, filters.sector))
     if filters.county:
         stmt = stmt.where(Business.county == filters.county)
     if filters.size_category:
@@ -158,11 +158,21 @@ def stats_for_business(db: Session, business_id: int) -> dict[str, object]:
         select(
             func.count(Transaction.id),
             func.coalesce(func.sum(Transaction.amount), 0),
-            func.coalesce(func.avg(Transaction.amount), 0),
             func.min(Transaction.occurred_at),
             func.max(Transaction.occurred_at),
         ).where(Transaction.business_id == business_id)
     ).one()
+
+    transaction_count = int(txn_row[0] or 0)
+    total_value = Decimal(txn_row[1] or 0)
+    # Derive the average from the (KES-converted) total rather than func.avg: on SQLite money is
+    # stored as integer cents and AVG() bypasses the MoneyType conversion, so it would return
+    # cents (≈100× the real value). total_value is already converted, so the ratio is correct.
+    average_transaction = (
+        (total_value / transaction_count).quantize(Decimal("0.01"))
+        if transaction_count
+        else Decimal("0.00")
+    )
 
     indicator_count = int(
         db.execute(
@@ -194,11 +204,11 @@ def stats_for_business(db: Session, business_id: int) -> dict[str, object]:
     )
 
     return {
-        "transaction_count": int(txn_row[0] or 0),
-        "total_value": Decimal(txn_row[1] or 0),
-        "average_transaction": Decimal(txn_row[2] or 0),
-        "first_transaction_at": txn_row[3],
-        "last_transaction_at": txn_row[4],
+        "transaction_count": transaction_count,
+        "total_value": total_value,
+        "average_transaction": average_transaction,
+        "first_transaction_at": txn_row[2],
+        "last_transaction_at": txn_row[3],
         "indicator_count": indicator_count,
         "open_indicator_count": open_count,
         "resolved_indicator_count": indicator_count - open_count,

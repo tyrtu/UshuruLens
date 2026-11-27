@@ -41,8 +41,25 @@ SECTOR_VALUES: list[str] = [s.value for s in Sector]
 ALLOWED_PAYMENT_CHANNELS: list[str] = [c.value for c in PaymentChannel]
 ALLOWED_TRANSACTION_STATUSES: list[str] = [s.value for s in TransactionStatus]
 
-# Fields whose absence is reported by data-quality check DQ01.
-REQUIRED_TRANSACTION_FIELDS: tuple[str, ...] = ("sector", "payment_channel", "status")
+# A few channels keep the source system's spelling (e.g. ``MobileMoney``); these are shown
+# with a presentable label while the stored/filter value stays unchanged.
+PAYMENT_CHANNEL_LABELS: dict[str, str] = {
+    PaymentChannel.MOBILE_MONEY.value: "Mobile money",
+}
+
+
+def payment_channel_label(value: str) -> str:
+    """Return a presentable label for a payment-channel value."""
+    return PAYMENT_CHANNEL_LABELS.get(value, value)
+
+
+# Sentinel option value used to filter records whose sector is blank (stored as NULL).
+UNSPECIFIED_SECTOR = "Unspecified"
+SECTOR_FILTER_VALUES: list[str] = [*SECTOR_VALUES, UNSPECIFIED_SECTOR]
+
+# Fields whose absence is reported by data-quality check DQ01. Transaction ``status`` is
+# optional free text on imports, so it is deliberately excluded to avoid flagging every row.
+REQUIRED_TRANSACTION_FIELDS: tuple[str, ...] = ("sector", "payment_channel")
 
 # --------------------------------------------------------------------------- #
 # Rule registry (descriptions are analytical, never accusatory)
@@ -79,7 +96,7 @@ RULE_DESCRIPTIONS: dict[str, str] = {
 DQ_CHECKS: dict[str, dict[str, str]] = {
     DataQualityCheckCode.DQ01.value: {
         "name": "Missing required value",
-        "description": "A required field (sector, payment channel or status) is empty.",
+        "description": "A required field (sector or payment channel) is empty.",
         "severity": Severity.MEDIUM.value,
         "remediation_hint": "Populate the missing field from the source batch.",
     },
@@ -91,8 +108,8 @@ DQ_CHECKS: dict[str, dict[str, str]] = {
     },
     DataQualityCheckCode.DQ03.value: {
         "name": "Invalid or out-of-range date",
-        "description": "The transaction date falls outside the configured dataset window "
-        "or is in the future.",
+        "description": "The transaction date is missing, or falls outside the configured "
+        "dataset window, or is in the future.",
         "severity": Severity.MEDIUM.value,
         "remediation_hint": "Verify the source timestamp for this record.",
     },

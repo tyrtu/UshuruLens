@@ -89,11 +89,14 @@ def run_checks(
         # DQ01 — missing required values
         missing = [name for name in REQUIRED_TRANSACTION_FIELDS if not getattr(txn, name, None)]
         if missing:
+            labels = ", ".join(f"'{name}'" for name in missing)
+            noun = "field" if len(missing) == 1 else "fields"
             findings.append(
                 _make(
                     DQ.DQ01.value,
                     ref,
-                    f"Missing required value(s): {', '.join(missing)}.",
+                    f"Required {noun} {labels} {'is' if len(missing) == 1 else 'are'} missing "
+                    f"on this record.",
                     transaction_id=txn.id,
                     business_id=txn.business_id,
                 )
@@ -112,32 +115,43 @@ def run_checks(
                 )
             )
 
-        # DQ03 — invalid or out-of-range date
+        # DQ03 — missing, invalid or out-of-range date
         occurred = txn.occurred_at
-        if occurred.tzinfo is None:
-            occurred = occurred.replace(tzinfo=UTC)
-        if occurred < window_start:
+        if occurred is None:
             findings.append(
                 _make(
                     DQ.DQ03.value,
                     ref,
-                    f"Transaction date {occurred.date().isoformat()} is before the dataset "
-                    f"window start {window_start.date().isoformat()}.",
+                    "Transaction date is missing; the record cannot be placed in time.",
                     transaction_id=txn.id,
                     business_id=txn.business_id,
                 )
             )
-        elif occurred > window_end or occurred > future_limit:
-            findings.append(
-                _make(
-                    DQ.DQ03.value,
-                    ref,
-                    f"Transaction date {occurred.date().isoformat()} is outside the dataset "
-                    f"window end {window_end.date().isoformat()} or in the future.",
-                    transaction_id=txn.id,
-                    business_id=txn.business_id,
+        else:
+            if occurred.tzinfo is None:
+                occurred = occurred.replace(tzinfo=UTC)
+            if occurred < window_start:
+                findings.append(
+                    _make(
+                        DQ.DQ03.value,
+                        ref,
+                        f"Transaction date {occurred.date().isoformat()} is before the dataset "
+                        f"window start {window_start.date().isoformat()}.",
+                        transaction_id=txn.id,
+                        business_id=txn.business_id,
+                    )
                 )
-            )
+            elif occurred > window_end or occurred > future_limit:
+                findings.append(
+                    _make(
+                        DQ.DQ03.value,
+                        ref,
+                        f"Transaction date {occurred.date().isoformat()} is outside the dataset "
+                        f"window end {window_end.date().isoformat()} or in the future.",
+                        transaction_id=txn.id,
+                        business_id=txn.business_id,
+                    )
+                )
 
         # DQ04 — duplicate source reference
         if txn.external_ref and ref_counts[txn.external_ref] > 1:
@@ -189,7 +203,12 @@ def run_checks(
 
         # DQ07 — invalid relationship (transaction before business registration)
         business = businesses.get(txn.business_id)
-        if business is not None and occurred.date() < business.registered_on:
+        before_registration = (
+            business is not None
+            and occurred is not None
+            and occurred.date() < business.registered_on
+        )
+        if before_registration:
             findings.append(
                 _make(
                     DQ.DQ07.value,

@@ -30,8 +30,10 @@ class Transaction(Base, TimestampMixin):
     business_id: Mapped[int] = mapped_column(
         ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    occurred_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
+    # Nullable on purpose: a source record can arrive without a date, which is kept as NULL
+    # (never fabricated) and reported by data-quality check DQ03.
+    occurred_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
     )
     amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False)
     declared_amount: Mapped[Decimal | None] = mapped_column(MoneyType, nullable=True)

@@ -38,7 +38,10 @@ def evaluate_r03(
 
     grouped: dict[int, list[datetime]] = defaultdict(list)
     for txn in txns:
-        grouped[txn.business_id].append(txn.occurred_at)
+        # Transactions with a missing date cannot be placed in a window; they are reported
+        # by data-quality check DQ03 instead and skipped here.
+        if txn.occurred_at is not None:
+            grouped[txn.business_id].append(txn.occurred_at)
 
     for business_id in sorted(grouped):
         times = grouped[business_id]
@@ -73,8 +76,9 @@ def evaluate_r03(
         explanation = (
             f"{recent_count} transactions in the last {thresholds.r03_recent_days} days "
             f"versus {baseline_count} in the preceding {thresholds.r03_baseline_days} days "
-            f"(expected about {expected:.1f} based on the baseline rate). This is a "
-            f"{direction} of {ratio:.1f}× the expected level."
+            f"(expected about {expected:.1f} based on the baseline rate). This is "
+            f"{'an' if direction == 'increase' else 'a'} {direction} of {ratio:.1f}× the "
+            f"expected level."
         )
         matches.append(
             RuleMatch(

@@ -36,7 +36,9 @@ def run_rules(
     business_map = {b.id: b for b in businesses} if isinstance(businesses, list) else businesses
 
     if reference_date is None:
-        reference_date = max((txn.occurred_at for txn in txns), default=None)
+        reference_date = max(
+            (txn.occurred_at for txn in txns if txn.occurred_at is not None), default=None
+        )
     if reference_date is None:
         reference_date = datetime.now(UTC)
     if reference_date.tzinfo is None:

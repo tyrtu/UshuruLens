@@ -2,16 +2,26 @@
 
 The importer is deliberately narrow and defensive:
 
-* one CSV with a ``record_type`` column holding ``business`` and ``transaction`` rows;
-* **business** rows are validated strictly, because their columns are real enums in the
-  database (an invalid sector would otherwise surface as an opaque integrity error);
+* one CSV with a ``record_type`` column holding ``business``, ``transaction`` and
+  (optionally) ``return`` rows;
+* the import reflects how real submissions arrive: **genuinely missing values are kept
+  as-is** rather than rejected. A blank business ``sector`` or a blank transaction
+  ``occurred_at`` is stored as NULL and reported later by the data-quality checks
+  (DQ01/DQ03), not blocked at import time. Values are never fabricated or repaired;
+* **business** rows still validate the values that *are* present: a non-blank ``sector``
+  or ``size_category`` must be a known value, because those columns are real enums in the
+  database (an unknown value would otherwise surface as an opaque integrity error);
 * **transaction** rows keep their free-text categoricals, so the normal data-quality checks
   (DQ01–DQ07) report bad values instead of the import silently rejecting the file — this
   matches how generated data is validated downstream;
-* the import is **all-or-nothing**: a single invalid row rejects the whole file with
-  per-row error details and nothing is persisted;
-* ``business_ref`` and ``transaction_ref`` are unique across the *whole* database, so the
-  caller also rejects references that already exist (see :func:`find_conflicting_refs`).
+* **return** rows are declared monthly filings; their enums are validated strictly like
+  businesses, and the return is only reference data (not yet part of the rule engine);
+* the import is **all-or-nothing** for structural problems (unknown refs, unparseable
+  numbers, duplicate ids): a single such row rejects the whole file with per-row error
+  details and nothing is persisted;
+* ``business_ref``, ``transaction_ref`` and ``return_ref`` are unique across the *whole*
+  database, so the caller also rejects references that already exist (see
+  :func:`find_conflicting_refs`).
 
 Imported records flow through :mod:`app.services.seed_service` and
 :mod:`app.services.analysis_service`, so they are analysed by exactly the same rule engine
@@ -31,20 +41,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-from app.core.enums import BusinessStatus, Sector, SizeCategory
+from app.core.enums import BusinessStatus, FilingStatus, Sector, SizeCategory
 from app.core.errors import bad_request
 from app.models.business import Business
+from app.models.monthly_return import MonthlyReturn
 from app.models.transaction import Transaction
 from app.services.generator import (
     BusinessSeed,
     GeneratedDataset,
     GeneratorConfig,
+    ReturnSeed,
     TransactionSeed,
 )
 from app.utils.money import to_decimal
 
 BUSINESS_RECORD_TYPE = "business"
 TRANSACTION_RECORD_TYPE = "transaction"
+RETURN_RECORD_TYPE = "return"
 
 # Safety limits so a hostile or accidental upload cannot exhaust memory.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -55,17 +68,21 @@ MAX_REPORTED_ERRORS = 50
 # instead of a database error.
 MAX_BUSINESS_REF = 20
 MAX_TRANSACTION_REF = 24
+MAX_RETURN_REF = 40
 MAX_EXTERNAL_REF = 24
 MAX_NAME = 120
 MAX_COUNTY = 60
 MAX_TXN_SECTOR = 60
 MAX_TXN_CHANNEL = 40
 MAX_TXN_STATUS = 30
+MAX_PERIOD = 7
 
+# Only *structural* fields are required. ``sector`` (business) and ``occurred_at``
+# (transaction) may be blank: real submissions arrive that way, so the value is stored as
+# NULL and reported by the data-quality checks instead of rejecting the whole file.
 REQUIRED_BUSINESS_FIELDS: tuple[str, ...] = (
     "business_ref",
     "name",
-    "sector",
     "county",
     "size_category",
     "registered_on",
@@ -73,16 +90,23 @@ REQUIRED_BUSINESS_FIELDS: tuple[str, ...] = (
 REQUIRED_TRANSACTION_FIELDS: tuple[str, ...] = (
     "transaction_ref",
     "business_ref",
-    "occurred_at",
     "amount",
+)
+REQUIRED_RETURN_FIELDS: tuple[str, ...] = (
+    "return_ref",
+    "business_ref",
+    "period",
+    "reported_turnover",
 )
 
 _SECTOR_VALUES = sorted(member.value for member in Sector)
 _SIZE_VALUES = sorted(member.value for member in SizeCategory)
 _STATUS_VALUES = sorted(member.value for member in BusinessStatus)
+_FILING_VALUES = sorted(member.value for member in FilingStatus)
 _SECTOR_LIST = ", ".join(_SECTOR_VALUES)
 _SIZE_LIST = ", ".join(_SIZE_VALUES)
 _STATUS_LIST = ", ".join(_STATUS_VALUES)
+_FILING_LIST = ", ".join(_FILING_VALUES)
 
 # Seed used on imported batches (0 marks "not a generated seed").
 IMPORT_SEED = 0
@@ -102,7 +126,7 @@ class ColumnSpec:
 
 # Public column reference — kept here so the API docs and the UI can stay in step.
 COLUMNS: tuple[ColumnSpec, ...] = (
-    ColumnSpec("record_type", "both", True, "'business' or 'transaction'."),
+    ColumnSpec("record_type", "all", True, "'business', 'transaction' or 'return'."),
     ColumnSpec(
         "business_ref",
         "both",
@@ -110,7 +134,7 @@ COLUMNS: tuple[ColumnSpec, ...] = (
         "Stable id. Transactions reference the id defined by a business row.",
     ),
     ColumnSpec("name", "business", True, "Business display name."),
-    ColumnSpec("sector", "business", True, f"One of: {_SECTOR_LIST}."),
+    ColumnSpec("sector", "business", False, f"One of: {_SECTOR_LIST}. Blank is allowed."),
     ColumnSpec("county", "business", True, "County label."),
     ColumnSpec("size_category", "business", True, f"One of: {_SIZE_LIST}."),
     ColumnSpec("registered_on", "business", True, "ISO date, e.g. 2024-01-31."),
@@ -127,11 +151,34 @@ COLUMNS: tuple[ColumnSpec, ...] = (
         "Integer; derived from registered_on when omitted.",
     ),
     ColumnSpec("transaction_ref", "transaction", True, "Unique per file."),
-    ColumnSpec("occurred_at", "transaction", True, "ISO date-time, e.g. 2025-04-01T09:30:00Z."),
+    ColumnSpec(
+        "occurred_at",
+        "transaction",
+        False,
+        "ISO date-time, e.g. 2025-04-01T09:30:00Z. Blank is allowed.",
+    ),
     ColumnSpec("amount", "transaction", True, "Recorded amount in KES; must be numeric."),
     ColumnSpec("declared_amount", "transaction", False, "Numeric; drives the R01/DQ05 checks."),
     ColumnSpec("external_ref", "transaction", False, "Source-system reference (may repeat)."),
     ColumnSpec("payment_channel", "transaction", False, "Free text; validated by DQ06."),
+    ColumnSpec("return_ref", "return", True, "Unique per file."),
+    ColumnSpec("period", "return", True, "Accounting period, 'YYYY-MM'."),
+    ColumnSpec("reported_turnover", "return", True, "Reported turnover in KES; must be numeric."),
+    ColumnSpec(
+        "computed_transaction_total",
+        "return",
+        False,
+        "Numeric; turnover computed from the business's transactions.",
+    ),
+    ColumnSpec(
+        "illustrative_tax_due",
+        "return",
+        False,
+        "Numeric; illustrative figure only, not a real assessment.",
+    ),
+    ColumnSpec("payment_amount", "return", False, "Numeric; amount paid against the return."),
+    ColumnSpec("filing_status", "return", False, f"One of: {_FILING_LIST}."),
+    ColumnSpec("filing_date", "return", False, "ISO date, e.g. 2025-05-20."),
 )
 
 
@@ -180,6 +227,14 @@ def _parse_amount(value: str) -> Decimal | None:
     return to_decimal(amount)
 
 
+def _is_valid_period(value: str) -> bool:
+    """True for an accounting period formatted ``YYYY-MM``."""
+    if len(value) != MAX_PERIOD or value[4] != "-":
+        return False
+    year, _, month = value.partition("-")
+    return year.isdigit() and month.isdigit() and 1 <= int(month) <= 12
+
+
 def _check_length(value: str, limit: int, field: str, line_no: int, add_error: ErrorSink) -> bool:
     if len(value) > limit:
         add_error(line_no, field, f"Exceeds the maximum length of {limit} characters.")
@@ -197,7 +252,7 @@ def _parse_business(
 
     for field in REQUIRED_BUSINESS_FIELDS:
         if not record.get(field, "").strip():
-            add_error(line_no, field, "Required value is missing.")
+            add_error(line_no, field, f"Required value for '{field}' is missing.")
             ok = False
 
     business_ref = record.get("business_ref", "")
@@ -216,8 +271,10 @@ def _parse_business(
     county = record.get("county", "")
     ok = _check_length(county, MAX_COUNTY, "county", line_no, add_error) and ok
 
-    sector = record.get("sector", "")
-    if sector and sector not in _SECTOR_VALUES:
+    # A blank sector is accepted as-is (stored as NULL); only a *non-blank* value that is
+    # not a known sector is a structural error (the column is a real enum with a CHECK).
+    sector = record.get("sector", "").strip() or None
+    if sector is not None and sector not in _SECTOR_VALUES:
         add_error(line_no, "sector", f"'{sector}' is not valid. Allowed: {_SECTOR_LIST}.")
         ok = False
 
@@ -275,7 +332,7 @@ def _parse_transaction(
 
     for field in REQUIRED_TRANSACTION_FIELDS:
         if not record.get(field, "").strip():
-            add_error(line_no, field, "Required value is missing.")
+            add_error(line_no, field, f"Required value for '{field}' is missing.")
             ok = False
 
     transaction_ref = record.get("transaction_ref", "")
@@ -297,6 +354,8 @@ def _parse_transaction(
         add_error(line_no, "business_ref", f"No business row defines '{business_ref}'.")
         ok = False
 
+    # A blank date is accepted as-is (stored as NULL) and flagged later by DQ03; only a
+    # *present but unparseable* value is a structural error.
     occurred_at = _parse_datetime(record.get("occurred_at", ""))
     if occurred_at is None and record.get("occurred_at", "").strip():
         add_error(line_no, "occurred_at", "Use an ISO date-time, e.g. 2025-04-01T09:30:00Z.")
@@ -336,7 +395,7 @@ def _parse_transaction(
     if status is not None:
         ok = _check_length(status, MAX_TXN_STATUS, "status", line_no, add_error) and ok
 
-    if not ok or occurred_at is None or amount is None:
+    if not ok or amount is None:
         return None
 
     return TransactionSeed(
@@ -349,6 +408,84 @@ def _parse_transaction(
         sector=sector,
         payment_channel=payment_channel,
         status=status,
+    )
+
+
+def _parse_return(
+    record: dict[str, str],
+    line_no: int,
+    add_error: ErrorSink,
+    defined_refs: set[str],
+    seen_refs: set[str],
+) -> ReturnSeed | None:
+    ok = True
+
+    for field in REQUIRED_RETURN_FIELDS:
+        if not record.get(field, "").strip():
+            add_error(line_no, field, f"Required value for '{field}' is missing.")
+            ok = False
+
+    return_ref = record.get("return_ref", "")
+    if return_ref:
+        if return_ref in seen_refs:
+            add_error(line_no, "return_ref", f"Duplicate return_ref '{return_ref}'.")
+            ok = False
+        else:
+            seen_refs.add(return_ref)
+        ok = _check_length(return_ref, MAX_RETURN_REF, "return_ref", line_no, add_error) and ok
+
+    business_ref = record.get("business_ref", "")
+    if business_ref and business_ref not in defined_refs:
+        add_error(line_no, "business_ref", f"No business row defines '{business_ref}'.")
+        ok = False
+
+    period = record.get("period", "").strip()
+    if period and not _is_valid_period(period):
+        add_error(line_no, "period", "Use an accounting period formatted 'YYYY-MM', e.g. 2025-04.")
+        ok = False
+
+    reported_turnover = _parse_amount(record.get("reported_turnover", ""))
+    if reported_turnover is None and record.get("reported_turnover", "").strip():
+        add_error(line_no, "reported_turnover", "Must be a number, e.g. 12500.00.")
+        ok = False
+
+    optional_amounts: dict[str, Decimal | None] = {}
+    for field in ("computed_transaction_total", "illustrative_tax_due", "payment_amount"):
+        raw = record.get(field, "").strip()
+        if not raw:
+            optional_amounts[field] = None
+            continue
+        parsed = _parse_amount(raw)
+        if parsed is None:
+            add_error(line_no, field, "Must be a number.")
+            ok = False
+        optional_amounts[field] = parsed
+
+    filing_status = record.get("filing_status", "").strip() or None
+    if filing_status is not None and filing_status not in _FILING_VALUES:
+        add_error(
+            line_no, "filing_status", f"'{filing_status}' is not valid. Allowed: {_FILING_LIST}."
+        )
+        ok = False
+
+    filing_date = _parse_date(record.get("filing_date", ""))
+    if filing_date is None and record.get("filing_date", "").strip():
+        add_error(line_no, "filing_date", "Use an ISO date, e.g. 2025-05-20.")
+        ok = False
+
+    if not ok or reported_turnover is None:
+        return None
+
+    return ReturnSeed(
+        return_ref=return_ref,
+        business_ref=business_ref,
+        period=period,
+        reported_turnover=reported_turnover,
+        computed_transaction_total=optional_amounts["computed_transaction_total"],
+        illustrative_tax_due=optional_amounts["illustrative_tax_due"],
+        payment_amount=optional_amounts["payment_amount"],
+        filing_status=filing_status,
+        filing_date=filing_date,
     )
 
 
@@ -387,7 +524,7 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
     header = [name.strip().lower() for name in rows[0]]
     if "record_type" not in header:
         raise bad_request(
-            "The CSV must include a 'record_type' column ('business' or 'transaction').",
+            "The CSV must include a 'record_type' column ('business', 'transaction' or 'return').",
             [{"field": "record_type", "message": "Missing required column."}],
         )
 
@@ -406,6 +543,7 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
 
     businesses: list[BusinessSeed] = []
     transaction_rows: list[tuple[int, dict[str, str]]] = []
+    return_rows: list[tuple[int, dict[str, str]]] = []
     seen_business_refs: set[str] = set()
 
     for line_no, raw in enumerate(data_rows, start=2):
@@ -422,8 +560,10 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
                 businesses.append(business)
         elif record_type == TRANSACTION_RECORD_TYPE:
             transaction_rows.append((line_no, record))
+        elif record_type == RETURN_RECORD_TYPE:
+            return_rows.append((line_no, record))
         else:
-            add_error(line_no, "record_type", "Must be 'business' or 'transaction'.")
+            add_error(line_no, "record_type", "Must be 'business', 'transaction' or 'return'.")
 
     defined_refs = {business.business_ref for business in businesses}
     transactions: list[TransactionSeed] = []
@@ -434,6 +574,13 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
         )
         if transaction is not None:
             transactions.append(transaction)
+
+    returns: list[ReturnSeed] = []
+    seen_return_refs: set[str] = set()
+    for line_no, record in return_rows:
+        parsed_return = _parse_return(record, line_no, add_error, defined_refs, seen_return_refs)
+        if parsed_return is not None:
+            returns.append(parsed_return)
 
     if error_count:
         raise bad_request(
@@ -446,7 +593,12 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
     if not transactions:
         raise bad_request("The CSV must contain at least one transaction row.")
 
-    occurred = [transaction.occurred_at for transaction in transactions]
+    # Blank dates are allowed, so derive the window from the transactions that do have one.
+    occurred = [t.occurred_at for t in transactions if t.occurred_at is not None]
+    if occurred:
+        window_start, window_end = min(occurred), max(occurred)
+    else:
+        window_start = window_end = datetime.now(UTC)
     config = GeneratorConfig(
         seed=IMPORT_SEED,
         business_count=len(businesses),
@@ -454,10 +606,11 @@ def build_dataset_from_csv(content: bytes) -> GeneratedDataset:
     )
     return GeneratedDataset(
         config=config,
-        window_start=min(occurred),
-        window_end=max(occurred),
+        window_start=window_start,
+        window_end=window_end,
         businesses=businesses,
         transactions=transactions,
+        returns=returns,
     )
 
 
@@ -475,8 +628,9 @@ def _existing_values(
 def find_conflicting_refs(db: Session, dataset: GeneratedDataset) -> list[dict[str, object]]:
     """Report refs in ``dataset`` that already exist in the database.
 
-    ``business_ref`` and ``transaction_ref`` are globally unique, so an import must not reuse
-    a reference from any existing batch (including a still-present seeded dataset).
+    ``business_ref``, ``transaction_ref`` and ``return_ref`` are globally unique, so an import
+    must not reuse a reference from any existing batch (including a still-present seeded
+    dataset).
     """
     conflicts: list[dict[str, object]] = []
 
@@ -495,6 +649,15 @@ def find_conflicting_refs(db: Session, dataset: GeneratedDataset) -> list[dict[s
         conflicts += [
             {"field": "transaction_ref", "message": f"'{ref}' already exists."}
             for ref in transaction_refs
+            if ref in existing
+        ]
+
+    return_refs = [monthly_return.return_ref for monthly_return in dataset.returns]
+    if return_refs:
+        existing = _existing_values(db, MonthlyReturn.return_ref, return_refs)
+        conflicts += [
+            {"field": "return_ref", "message": f"'{ref}' already exists."}
+            for ref in return_refs
             if ref in existing
         ]
 

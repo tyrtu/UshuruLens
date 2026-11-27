@@ -30,6 +30,8 @@ class Sector(StrEnum):
     AGRICULTURE = "Agriculture"
     MANUFACTURING = "Manufacturing"
     WHOLESALE = "Wholesale"
+    HEALTHCARE = "Healthcare"
+    ICT = "ICT"
 
 
 class SizeCategory(StrEnum):
@@ -44,11 +46,30 @@ class BusinessStatus(StrEnum):
 
 
 class PaymentChannel(StrEnum):
+    """Payment channels.
+
+    The first five mirror the demo generator's vocabulary; the rest are common real-world
+    source-system labels (POS terminals, invoiced sales, direct bank credits and mobile-money
+    wallets) so that a realistic upload is not reported as an invalid category.
+    """
+
     CASH = "Cash"
     CARD = "Card"
     MOBILE = "Mobile"
     BANK_TRANSFER = "Bank Transfer"
     OTHER = "Other"
+    BANK = "Bank"
+    MOBILE_MONEY = "MobileMoney"
+    POS = "POS"
+    INVOICE = "Invoice"
+
+
+class FilingStatus(StrEnum):
+    """How a synthetic monthly return was filed (a state, not a compliance finding)."""
+
+    FILED = "Filed"
+    LATE = "Late"
+    MISSING = "Missing"
 
 
 class TransactionStatus(StrEnum):

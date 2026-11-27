@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_active_batch
 from app.core.config import settings
 from app.core.deps import get_client_ip, require_admin
-from app.core.errors import bad_request, forbidden, not_found
+from app.core.errors import ErrorCode, bad_request, conflict, forbidden, not_found
 from app.db.session import get_db
 from app.models.dataset import DatasetBatch
 from app.models.user import User
@@ -77,34 +77,44 @@ def seed(
 )
 async def import_csv(
     request: Request,
-    file: UploadFile = File(..., description="UTF-8 CSV with business and transaction rows."),
+    file: UploadFile = File(
+        ..., description="UTF-8 CSV with business, transaction and return rows."
+    ),
     confirm: bool = Form(False),
     run_analysis: bool = Form(True),
+    replace: bool = Form(False),
     db: Session = Depends(get_db),
     user: User = Depends(require_admin),
 ) -> ImportResponse:
     """Validate an uploaded CSV, persist it as a new active batch and analyse it.
 
     The file is parsed and fully validated before anything is written, so an invalid file
-    leaves the current dataset untouched. Only synthetic/demo data should be uploaded.
+    leaves the current dataset untouched. If the file reuses references that already exist,
+    ``replace`` must be set: the previous synthetic data is cleared and this file becomes the
+    dataset (a two-step, user-confirmed replace rather than a silent failure). Only
+    synthetic/demo data should be uploaded.
     """
     if not confirm:
         raise bad_request("Importing replaces the active dataset; send confirm=true to proceed.")
 
     content = await file.read()
     dataset = import_service.build_dataset_from_csv(content)
-
-    # business_ref/transaction_ref are globally unique: reject clashes with existing data
-    # (e.g. an earlier seeded batch) instead of failing later on a database constraint.
-    conflicts = import_service.find_conflicting_refs(db, dataset)
-    if conflicts:
-        raise bad_request(
-            f"Import rejected: {len(conflicts)} reference(s) already exist. "
-            "References must be unique across all data.",
-            conflicts[:50],
-        )
-
     ip = get_client_ip(request)
+
+    # business_ref/transaction_ref/return_ref are globally unique. A re-import (or an import
+    # of overlapping data) collides with existing rows, so ask the caller to confirm; only
+    # then do we clear the previous synthetic data and import.
+    conflicts = import_service.find_conflicting_refs(db, dataset)
+    if conflicts and not replace:
+        raise conflict(
+            f"This file reuses {len(conflicts)} reference(s) that already exist in the current "
+            "data. Confirm to replace the existing synthetic dataset with this file.",
+            conflicts[:50],
+            code=ErrorCode.IMPORT_CONFLICTS,
+        )
+    if conflicts:
+        seed_service.reset_data(db, actor=user, ip_address=ip)
+
     filename = file.filename or "upload.csv"
     batch = seed_service.create_dataset(
         db,

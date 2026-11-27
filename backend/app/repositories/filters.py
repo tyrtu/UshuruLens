@@ -13,7 +13,20 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.core.constants import UNSPECIFIED_SECTOR
+
 SortOrder = Literal["asc", "desc"]
+
+
+def sector_condition(column, value: str | None):
+    """Build a WHERE clause for a sector filter.
+
+    The filter list offers an "Unspecified" option so records with a blank sector are
+    discoverable; it maps to ``sector IS NULL`` rather than a literal sector value.
+    """
+    if value == UNSPECIFIED_SECTOR:
+        return column.is_(None)
+    return column == value
 
 TRANSACTION_SORT_FIELDS = (
     "occurred_at",

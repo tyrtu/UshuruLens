@@ -14,6 +14,7 @@ from app.db.types import enum_col
 
 if TYPE_CHECKING:
     from app.models.dataset import DatasetBatch
+    from app.models.monthly_return import MonthlyReturn
     from app.models.transaction import Transaction
 
 
@@ -23,7 +24,9 @@ class Business(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     business_ref: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
-    sector: Mapped[Sector] = mapped_column(enum_col(Sector, name="sector"), nullable=False)
+    # Nullable on purpose: real submissions can arrive with a missing sector, which is kept
+    # as NULL (never fabricated) and surfaced by the data-quality/reporting layers.
+    sector: Mapped[Sector | None] = mapped_column(enum_col(Sector, name="sector"), nullable=True)
     county: Mapped[str] = mapped_column(String(60), nullable=False)
     size_category: Mapped[SizeCategory] = mapped_column(
         enum_col(SizeCategory, name="size_category"), nullable=False
@@ -41,5 +44,6 @@ class Business(Base, TimestampMixin):
 
     dataset_batch: Mapped[DatasetBatch] = relationship(back_populates="businesses")
     transactions: Mapped[list[Transaction]] = relationship(back_populates="business")
+    returns: Mapped[list[MonthlyReturn]] = relationship(back_populates="business")
 
     __table_args__ = (Index("ix_businesses_sector_status", "sector", "status"),)
