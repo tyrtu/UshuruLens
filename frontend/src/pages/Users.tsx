@@ -163,7 +163,11 @@ export function UsersPage() {
     (mutation) => mutation.error,
   )?.error;
   const mutationMessage =
-    mutationError instanceof ApiError ? mutationError.message : mutationError ? "Action failed." : null;
+    mutationError instanceof ApiError
+      ? mutationError.message
+      : mutationError
+        ? "The action failed because the server could not be reached. Check your connection and try again."
+        : null;
   const createMutationMessage =
     createMutation.error instanceof ApiError
       ? createMutation.error.message
@@ -318,7 +322,7 @@ export function UsersPage() {
                           {formatDateTime(user.last_login_at)}
                         </td>
                         <td>
-                          <div className="flex justify-end gap-2">
+                          <div className="flex flex-wrap justify-end gap-2">
                             <button
                               type="button"
                               className="btn btn-secondary"

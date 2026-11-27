@@ -5,13 +5,33 @@ import { Pagination } from "../components/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { apiGet } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { formatDateTime } from "../lib/format";
+import { auditActionLabel, formatDateTime, formatNumber, humanize } from "../lib/format";
 import type { AuditLogEntry, FilterOptions, Paginated } from "../types";
+
+/** Format one metadata value: counts get separators, stored enum tokens are humanized. */
+function metadataValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "number") return formatNumber(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string") {
+    return /^[A-Z][A-Z0-9_]*$/.test(value) ? humanize(value) : value;
+  }
+  // Nested values (e.g. per-rule counts) are flattened rather than rendered as "[object Object]".
+  if (Array.isArray(value)) {
+    return value.length > 0 ? value.map(metadataValue).join(" · ") : "—";
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 0) return "—";
+    return entries.map(([key, nested]) => `${key} ${metadataValue(nested)}`).join(" · ");
+  }
+  return String(value);
+}
 
 function metadataPreview(metadata: Record<string, unknown>): string {
   const entries = Object.entries(metadata ?? {});
   if (entries.length === 0) return "—";
-  return entries.map(([key, value]) => `${key}=${String(value)}`).join(", ");
+  return entries.map(([key, value]) => `${humanize(key)}: ${metadataValue(value)}`).join(", ");
 }
 
 export function AuditLogPage() {
@@ -104,7 +124,7 @@ export function AuditLogPage() {
               <option value="">All actions</option>
               {(filtersQuery.data?.audit_actions ?? []).map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.value}
+                  {auditActionLabel(option.value)}
                 </option>
               ))}
             </select>
@@ -210,7 +230,7 @@ export function AuditLogPage() {
                     <tr key={entry.id}>
                       <td className="whitespace-nowrap">{formatDateTime(entry.created_at)}</td>
                       <td>{entry.actor_username}</td>
-                      <td className="font-medium text-slate-700">{entry.action}</td>
+                      <td className="font-medium text-slate-700">{auditActionLabel(entry.action)}</td>
                       <td>
                         {entry.target_type ? (
                           <>

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { apiGet } from "../lib/api";
-import { formatDate, formatDateTime, formatMoney } from "../lib/format";
+import { channelLabel, formatDate, formatDateTime, formatMoney, humanize } from "../lib/format";
 import type { TransactionDetail } from "../types";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -14,6 +14,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <dd className="mt-0.5 text-sm text-slate-800">{children}</dd>
     </div>
   );
+}
+
+/** Render a value, or an explicit "Not provided" so blank optional fields are unmistakable. */
+function Optional({ value }: { value: string | null | undefined }) {
+  if (value === null || value === undefined || value === "") {
+    return <span className="text-slate-400">Not provided</span>;
+  }
+  return <>{value}</>;
 }
 
 export function TransactionDetailPage() {
@@ -54,27 +62,37 @@ export function TransactionDetailPage() {
 
       <section className="card card-pad" aria-label="Transaction fields">
         <h2 className="section-title mb-3">Transaction</h2>
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Field label="Occurred at">{formatDateTime(txn.occurred_at)}</Field>
           <Field label="Recorded amount">{formatMoney(txn.amount)}</Field>
           <Field label="Declared amount">{formatMoney(txn.declared_amount)}</Field>
-          <Field label="Sector">{txn.sector ?? "—"}</Field>
-          <Field label="Payment channel">{txn.payment_channel ?? "—"}</Field>
-          <Field label="Status">{txn.status ?? "—"}</Field>
-          <Field label="External reference">{txn.external_ref ?? "—"}</Field>
+          <Field label="Sector">
+            <Optional value={txn.sector} />
+          </Field>
+          <Field label="Payment channel">
+            <Optional value={txn.payment_channel ? channelLabel(txn.payment_channel) : null} />
+          </Field>
+          <Field label="Status">
+            <Optional value={txn.status} />
+          </Field>
+          <Field label="External reference">
+            <Optional value={txn.external_ref} />
+          </Field>
           <Field label="Dataset">{detail.dataset_label ?? "—"}</Field>
         </dl>
       </section>
 
       <section className="card card-pad" aria-label="Business">
         <h2 className="section-title mb-3">Business</h2>
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <Field label="Name">{txn.business.name}</Field>
           <Field label="Reference">{txn.business.business_ref}</Field>
-          <Field label="Sector">{txn.business.sector}</Field>
+          <Field label="Sector">
+            <Optional value={txn.business.sector} />
+          </Field>
           <Field label="County">{txn.business.county}</Field>
-          <Field label="Size">{txn.business.size_category}</Field>
-          <Field label="Status">{txn.business.status}</Field>
+          <Field label="Size">{humanize(txn.business.size_category)}</Field>
+          <Field label="Status">{humanize(txn.business.status)}</Field>
         </dl>
       </section>
 

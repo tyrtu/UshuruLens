@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { ApiError, apiGet, apiPost, uploadFile } from "../lib/api";
 import { assetIcon } from "../lib/assets";
 import { useAuth } from "../lib/auth";
-import { formatDateTime, formatNumber } from "../lib/format";
+import { formatDate, formatDateTime, formatNumber, humanize } from "../lib/format";
 import type {
   AnalysisRun,
   DatasetInfo,
@@ -16,27 +16,58 @@ import type {
   SeedResponse,
 } from "../types";
 
+/** Human-friendly row counts (businesses/transactions/returns); internal generator keys omitted. */
 function countsSummary(counts: Record<string, unknown>): string {
-  const entries = Object.entries(counts ?? {});
-  if (entries.length === 0) return "—";
-  return entries.map(([key, value]) => `${key}: ${String(value)}`).join(" · ");
+  const rows: [string, string][] = [
+    ["businesses", "businesses"],
+    ["transactions", "transactions"],
+    ["returns", "returns"],
+  ];
+  const parts = rows
+    .filter(([key]) => typeof counts?.[key] === "number")
+    .map(([key, label]) => `${formatNumber(counts[key] as number)} ${label}`);
+  return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
-/** Render the per-row/conflict details attached to a failed import (best-effort). */
+/** Reporting window from the dataset counts, e.g. "01 Feb 2026 – 31 Oct 2026". */
+function periodSummary(counts: Record<string, unknown>): string | null {
+  const start = typeof counts?.window_start === "string" ? counts.window_start : null;
+  const end = typeof counts?.window_end === "string" ? counts.window_end : null;
+  if (!start || !end) return null;
+  return `${formatDate(start)} – ${formatDate(end)}`;
+}
+
+/** Cap the conflict list so a very large file does not render thousands of rows. */
+const MAX_IMPORT_DETAILS = 50;
+
+/** Render the per-row/conflict details attached to a failed import, naming row and field. */
 function importErrorDetails(error: unknown): string[] {
   if (!(error instanceof ApiError) || !Array.isArray(error.details)) return [];
-  return error.details
-    .slice(0, 20)
-    .map((entry) => {
-      if (typeof entry === "string") return entry;
-      if (entry && typeof entry === "object") {
-        const record = entry as Record<string, unknown>;
-        const line = record.line ?? record.row ?? record.business_ref ?? record.transaction_ref;
-        const detail = record.message ?? record.detail ?? JSON.stringify(record);
-        return line !== undefined ? `Line ${String(line)}: ${String(detail)}` : String(detail);
-      }
-      return String(entry);
-    });
+  return error.details.slice(0, MAX_IMPORT_DETAILS).map((entry) => {
+    if (typeof entry === "string") return entry;
+    if (entry && typeof entry === "object") {
+      const record = entry as Record<string, unknown>;
+      const row = record.row ?? record.line;
+      const field = typeof record.field === "string" && record.field ? record.field : undefined;
+      const detail = record.message ?? record.detail ?? JSON.stringify(record);
+      const where = row !== undefined ? `Line ${String(row)}` : undefined;
+      const label = where && field ? `${where} (${field})` : (where ?? field);
+      return label ? `${label}: ${String(detail)}` : String(detail);
+    }
+    return String(entry);
+  });
+}
+
+/** Prefer the API message; otherwise describe the failure clearly instead of a bare "failed". */
+function actionError(error: unknown, action: string): string {
+  if (error instanceof ApiError) return error.message;
+  if (error instanceof Error && error.message) return `${action} failed: ${error.message}`;
+  return `${action} failed. The server could not be reached — check your connection and try again.`;
+}
+
+/** Imported batches carry seed 0, which means "not a generated seed" — never show a bare 0. */
+function seedLabel(seed: number): string {
+  return seed >= 1 ? String(seed) : "—";
 }
 
 export function DatasetsPage() {
@@ -54,6 +85,9 @@ export function DatasetsPage() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [importConflicts, setImportConflicts] = useState<{ message: string; details: string[] } | null>(
+    null,
+  );
 
   const datasetQuery = useQuery({
     queryKey: ["dataset"],
@@ -89,8 +123,7 @@ export function DatasetsPage() {
       setMessage(result.message);
       invalidateAll();
     },
-    onError: (error) =>
-      setMessage(error instanceof ApiError ? error.message : "Seeding failed."),
+    onError: (error) => setMessage(actionError(error, "Seeding")),
   });
 
   const analyzeMutation = useMutation({
@@ -99,7 +132,7 @@ export function DatasetsPage() {
       setMessage(`Analysis complete: ${formatNumber(run.records_scanned)} records scanned.`);
       invalidateAll();
     },
-    onError: (error) => setMessage(error instanceof ApiError ? error.message : "Analysis failed."),
+    onError: (error) => setMessage(actionError(error, "Analysis")),
   });
 
   const activateMutation = useMutation({
@@ -108,8 +141,7 @@ export function DatasetsPage() {
       setMessage(`Activated dataset ${dataset.label}.`);
       invalidateAll();
     },
-    onError: (error) =>
-      setMessage(error instanceof ApiError ? error.message : "Activation failed."),
+    onError: (error) => setMessage(actionError(error, "Activation")),
   });
 
   const resetMutation = useMutation({
@@ -123,34 +155,46 @@ export function DatasetsPage() {
       setMessage(
         error instanceof ApiError && error.status === 403
           ? "Demo reset is disabled in this environment."
-          : error instanceof ApiError
-            ? error.message
-            : "Reset failed.",
+          : actionError(error, "Reset"),
       ),
   });
 
   const importMutation = useMutation({
-    mutationFn: (file: File) =>
+    mutationFn: ({ file, replace }: { file: File; replace: boolean }) =>
       uploadFile<ImportResponse>("/admin/import-csv", file, {
         confirm: true,
         run_analysis: importRunAnalysis,
+        replace,
       }),
     onSuccess: (result) => {
       setImportErrors([]);
+      setImportConflicts(null);
       setMessage(result.message);
       setImportFile(null);
       setConfirmImport(false);
       invalidateAll();
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.code === "IMPORT_CONFLICTS") {
+        setImportErrors([]);
+        setImportConflicts({ message: error.message, details: importErrorDetails(error) });
+        setMessage(null);
+        return;
+      }
+      setImportConflicts(null);
       setImportErrors(importErrorDetails(error));
-      setMessage(error instanceof ApiError ? error.message : "Import failed.");
+      setMessage(
+        error instanceof ApiError
+          ? error.message
+          : "Import failed because the server could not read the file. Check that it is UTF-8 CSV.",
+      );
     },
   });
 
   const dataset = datasetQuery.data;
   const batches = batchesQuery.data ?? [];
   const runs = runsQuery.data ?? [];
+  const activePeriod = dataset ? periodSummary(dataset.counts) : null;
 
   return (
     <div className="space-y-5">
@@ -189,8 +233,16 @@ export function DatasetsPage() {
           </div>
           <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Seed</dt>
-              <dd className="text-sm text-slate-800">{dataset.seed}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Generator seed
+              </dt>
+              <dd className="text-sm text-slate-800">
+                {dataset.seed >= 1 ? (
+                  dataset.seed
+                ) : (
+                  <span className="text-slate-500">— (imported)</span>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -198,9 +250,17 @@ export function DatasetsPage() {
               </dt>
               <dd className="text-sm text-slate-800">{formatDateTime(dataset.created_at)}</dd>
             </div>
+            {activePeriod ? (
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Reporting period
+                </dt>
+                <dd className="text-sm text-slate-800">{activePeriod}</dd>
+              </div>
+            ) : null}
             <div className="sm:col-span-3">
               <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Counts
+                Records
               </dt>
               <dd className="text-sm text-slate-800">{countsSummary(dataset.counts)}</dd>
             </div>
@@ -334,21 +394,27 @@ export function DatasetsPage() {
           <div className="mt-6 rounded-lg border border-slate-200 p-4">
             <h3 className="font-semibold text-slate-800">Import CSV</h3>
             <p className="mt-1 text-xs text-slate-500">
-              Upload synthetic data as a UTF-8 CSV with a <code>record_type</code> column holding
-              <code>business</code> and <code>transaction</code> rows. The file is validated and
-              replaces the active dataset; bad rows reject the whole import. Do not upload real
-              taxpayer data.
+              Upload one UTF-8 CSV with a <code>record_type</code> column holding{" "}
+              <code>business</code>, <code>transaction</code> and <code>return</code> rows. Every
+              row is validated first: any bad row rejects the whole file and reports the exact
+              line and column below, so nothing is changed. Missing values are allowed and
+              reported later under Data Quality. If a reference already exists you will be asked
+              to confirm replacing the current dataset. Do not upload real taxpayer data.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                className="text-sm text-slate-700"
-                onChange={(event) => {
-                  setImportFile(event.target.files?.[0] ?? null);
-                  setImportErrors([]);
-                }}
-              />
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <span className="text-slate-600">CSV file</span>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="text-sm text-slate-700"
+                  onChange={(event) => {
+                    setImportFile(event.target.files?.[0] ?? null);
+                    setImportErrors([]);
+                    setImportConflicts(null);
+                  }}
+                />
+              </label>
               <label className="flex items-center gap-2 text-sm text-slate-600">
                 <input
                   type="checkbox"
@@ -364,22 +430,64 @@ export function DatasetsPage() {
                 checked={confirmImport}
                 onChange={(event) => setConfirmImport(event.target.checked)}
               />
-              Confirm: importing replaces the active dataset
+              Confirm: I understand this changes the active dataset
             </label>
             <button
               type="button"
               className="btn btn-primary mt-3"
               disabled={!confirmImport || !importFile || importMutation.isPending}
-              onClick={() => importFile && importMutation.mutate(importFile)}
+              onClick={() => importFile && importMutation.mutate({ file: importFile, replace: false })}
             >
               <Icon src={assetIcon("icon-cloud-upload")} className="h-4 w-4 brightness-0 invert" />
               {importMutation.isPending ? "Importing…" : "Import CSV"}
             </button>
 
+            {importConflicts ? (
+              <div
+                role="alertdialog"
+                aria-label="Confirm replacing the dataset"
+                className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"
+              >
+                <p className="text-sm font-semibold">References already exist</p>
+                <p className="mt-1">{importConflicts.message}</p>
+                {importConflicts.details.length > 0 ? (
+                  <ul className="mt-2 list-disc space-y-0.5 pl-5">
+                    {importConflicts.details.map((entry, index) => (
+                      <li key={`${index}-${entry}`}>{entry}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {importConflicts.details.length >= MAX_IMPORT_DETAILS ? (
+                  <p className="mt-1 text-amber-800">
+                    Showing the first {MAX_IMPORT_DETAILS} conflicts.
+                  </p>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={!importFile || importMutation.isPending}
+                    onClick={() =>
+                      importFile && importMutation.mutate({ file: importFile, replace: true })
+                    }
+                  >
+                    {importMutation.isPending ? "Replacing…" : "Replace dataset and import"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setImportConflicts(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {importErrors.length > 0 ? (
               <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-red-700">
-                {importErrors.map((entry) => (
-                  <li key={entry}>{entry}</li>
+                {importErrors.map((entry, index) => (
+                  <li key={`${index}-${entry}`}>{entry}</li>
                 ))}
               </ul>
             ) : null}
@@ -411,7 +519,7 @@ export function DatasetsPage() {
                   <th scope="col">Seed</th>
                   <th scope="col">Created</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Counts</th>
+                  <th scope="col">Records</th>
                   {isAdmin ? <th scope="col" className="text-right">Action</th> : null}
                 </tr>
               </thead>
@@ -419,7 +527,7 @@ export function DatasetsPage() {
                 {batches.map((batch) => (
                   <tr key={batch.id}>
                     <td className="font-medium text-slate-700">{batch.label}</td>
-                    <td>{batch.seed}</td>
+                    <td>{seedLabel(batch.seed)}</td>
                     <td className="whitespace-nowrap">{formatDateTime(batch.created_at)}</td>
                     <td>{batch.is_active ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>}</td>
                     <td className="text-xs text-slate-500">{countsSummary(batch.counts)}</td>
@@ -481,7 +589,7 @@ export function DatasetsPage() {
                   <tr key={run.id}>
                     <td>
                       <Badge tone={run.status === "completed" ? "green" : "amber"}>
-                        {run.status}
+                        {humanize(run.status)}
                       </Badge>
                     </td>
                     <td>{run.rule_version}</td>

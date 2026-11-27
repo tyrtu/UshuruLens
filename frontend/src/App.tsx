@@ -42,8 +42,8 @@ export default function App() {
         <Route path="/datasets" element={<DatasetsPage />} />
         <Route path="/audit-log" element={<AuditLogPage />} />
         <Route path="/users" element={<UsersPage />} />
+        <Route path="/404" element={<NotFoundPage />} />
       </Route>
-      <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
   );

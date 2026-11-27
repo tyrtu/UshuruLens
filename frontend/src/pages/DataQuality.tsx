@@ -65,8 +65,9 @@ export function DataQualityPage() {
         "ushurulens-data-quality.csv",
       );
       setExportMessage(`Exported ${filename}`);
-    } catch {
-      setExportMessage("Export failed. Please try again.");
+    } catch (error) {
+      const detail = error instanceof Error && error.message ? ` (${error.message})` : "";
+      setExportMessage(`Export failed${detail}. Please try again.`);
     } finally {
       setExporting(false);
     }
@@ -128,7 +129,9 @@ export function DataQualityPage() {
             <div className="card-pad pb-0">
               <h2 className="section-title">Checks</h2>
               <p className="mb-3 text-xs text-slate-500">
-                What each check detects and how many findings it produced.
+                What each check detects. <span className="font-medium">Findings</span> counts the
+                issues raised; <span className="font-medium">Records affected</span> counts the
+                distinct records they came from (one record can raise several findings).
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -138,11 +141,15 @@ export function DataQualityPage() {
                     <th scope="col">Code</th>
                     <th scope="col">Check</th>
                     <th scope="col">Severity</th>
-                    <th scope="col" className="text-right">
+                    <th scope="col" className="text-right" title="Issues raised by this check">
                       Findings
                     </th>
-                    <th scope="col" className="text-right">
-                      Records
+                    <th
+                      scope="col"
+                      className="text-right"
+                      title="Distinct records with at least one finding"
+                    >
+                      Records affected
                     </th>
                     <th scope="col">Remediation</th>
                   </tr>

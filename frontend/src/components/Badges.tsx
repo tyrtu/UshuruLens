@@ -5,11 +5,11 @@ import { assetStatus } from "../lib/assets";
 import type { ReviewStatus, Severity } from "../types";
 import { humanize } from "../lib/format";
 
-type Tone = "slate" | "blue" | "amber" | "green" | "red" | "violet";
+type Tone = "slate" | "brand" | "amber" | "green" | "red" | "violet";
 
 const TONES: Record<Tone, string> = {
   slate: "bg-slate-100 text-slate-700 ring-slate-200",
-  blue: "bg-blue-50 text-blue-700 ring-blue-200",
+  brand: "bg-brand-50 text-brand-700 ring-brand-200",
   amber: "bg-amber-50 text-amber-800 ring-amber-200",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   red: "bg-red-50 text-red-700 ring-red-200",
@@ -72,7 +72,7 @@ export function SeverityBadge({ severity }: { severity: Severity | string | null
 }
 
 const STATUS_TONES: Record<string, Tone> = {
-  OPEN: "blue",
+  OPEN: "brand",
   IN_REVIEW: "amber",
   RESOLVED: "green",
   DISMISSED: "slate",

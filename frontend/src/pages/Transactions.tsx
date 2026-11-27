@@ -6,7 +6,7 @@ import { SeverityBadge, StatusBadge } from "../components/Badges";
 import { Pagination } from "../components/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { apiGet, downloadCsv } from "../lib/api";
-import { formatDate, formatMoney } from "../lib/format";
+import { channelLabel, formatDate, formatMoney } from "../lib/format";
 import type { FilterOptions, Paginated, Transaction } from "../types";
 
 interface Filters {
@@ -14,6 +14,7 @@ interface Filters {
   date_from: string;
   date_to: string;
   sector: string;
+  payment_channel: string;
   amount_min: string;
   amount_max: string;
   flagged: "" | "true" | "false";
@@ -26,6 +27,7 @@ const EMPTY_FILTERS: Filters = {
   date_from: "",
   date_to: "",
   sector: "",
+  payment_channel: "",
   amount_min: "",
   amount_max: "",
   flagged: "",
@@ -74,6 +76,7 @@ export function TransactionsPage() {
       date_from: filters.date_from,
       date_to: filters.date_to,
       sector: filters.sector,
+      payment_channel: filters.payment_channel,
       amount_min: filters.amount_min,
       amount_max: filters.amount_max,
       flagged: filters.flagged === "" ? undefined : filters.flagged,
@@ -213,6 +216,24 @@ export function TransactionsPage() {
             >
               <option value="">All sectors</option>
               {(filtersQuery.data?.sectors ?? []).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="txn-channel">
+              Channel
+            </label>
+            <select
+              id="txn-channel"
+              className="input"
+              value={filters.payment_channel}
+              onChange={(event) => setFilter("payment_channel", event.target.value)}
+            >
+              <option value="">All channels</option>
+              {(filtersQuery.data?.channels ?? []).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -388,7 +409,7 @@ export function TransactionsPage() {
                         <td className="text-right tabular-nums">{formatMoney(txn.amount)}</td>
                         <td className="text-right tabular-nums">{formatMoney(txn.declared_amount)}</td>
                         <td>{txn.sector ?? "—"}</td>
-                        <td>{txn.payment_channel ?? "—"}</td>
+                        <td>{channelLabel(txn.payment_channel)}</td>
                         <td>{flag ? <SeverityBadge severity={flag.severity} /> : "—"}</td>
                         <td>
                           <StatusBadge status={flag ? flag.status : "NONE"} />

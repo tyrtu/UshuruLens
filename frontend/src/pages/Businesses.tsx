@@ -292,7 +292,7 @@ export function BusinessesPage() {
                       </td>
                       <td className="font-mono text-xs">{business.business_ref}</td>
                       <td>{business.county}</td>
-                      <td>{business.sector}</td>
+                      <td>{business.sector ?? "—"}</td>
                       <td className="whitespace-nowrap">{business.registered_on}</td>
                       <td>{humanize(business.size_category)}</td>
                       <td>

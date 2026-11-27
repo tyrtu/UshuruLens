@@ -162,7 +162,11 @@ export function FlagDetailPage() {
 
   const transitions = flag.available_transitions ?? [];
   const mutationMessage =
-    mutation.error instanceof ApiError ? mutation.error.message : mutation.error ? "Action failed." : null;
+    mutation.error instanceof ApiError
+      ? mutation.error.message
+      : mutation.error
+        ? "The review action failed because the server could not be reached. Check your connection and try again."
+        : null;
 
   return (
     <div className="space-y-5">

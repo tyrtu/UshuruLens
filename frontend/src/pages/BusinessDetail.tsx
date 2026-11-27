@@ -16,7 +16,7 @@ import { apiGet } from "../lib/api";
 import { formatDate, formatMoney, formatNumber, humanize } from "../lib/format";
 import type { BusinessDetail } from "../types";
 
-const CHART_COLOR = "#2563eb";
+const CHART_COLOR = "#2a4c7d";
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -78,7 +78,7 @@ export function BusinessDetailPage() {
           ) : null}
         </div>
         <p className="text-sm text-slate-500">
-          {business.simulated_identifier} · {business.sector} · {business.county}
+          {business.simulated_identifier} · {business.sector ?? "—"} · {business.county}
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export function BusinessDetailPage() {
                 <span className="font-mono text-xs">{business.business_ref}</span>
               </Field>
               <Field label="Synthetic identifier">{business.simulated_identifier}</Field>
-              <Field label="Sector">{business.sector}</Field>
+              <Field label="Sector">{business.sector ?? "—"}</Field>
               <Field label="County">{business.county}</Field>
               <Field label="Size">{humanize(business.size_category)}</Field>
               <Field label="Registered">{formatDate(business.registered_on)}</Field>

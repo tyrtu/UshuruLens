@@ -80,3 +80,29 @@ export function humanize(value: string | null | undefined): string {
   const spaced = value.replace(/_/g, " ").toLowerCase();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
+
+/**
+ * Payment channels keep the source system's spelling, e.g. `"MobileMoney"`. This maps the
+ * few that need it to a presentable label; unknown values pass through unchanged.
+ */
+const PAYMENT_CHANNEL_LABELS: Record<string, string> = {
+  MobileMoney: "Mobile money",
+};
+
+/** Present a payment-channel value for display, e.g. `"MobileMoney"` → `"Mobile money"`. */
+export function channelLabel(value: string | null | undefined): string {
+  if (!value) return EM_DASH;
+  return PAYMENT_CHANNEL_LABELS[value] ?? value;
+}
+
+/**
+ * Human-readable label for an audit action code, e.g. `"review.note_added"` →
+ * `"Review · Note added"`. The stored code is unchanged; only the display is affected.
+ */
+export function auditActionLabel(action: string): string {
+  return action
+    .split(".")
+    .filter(Boolean)
+    .map((part) => humanize(part))
+    .join(" · ");
+}

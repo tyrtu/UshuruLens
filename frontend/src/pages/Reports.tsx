@@ -49,8 +49,9 @@ export function ReportsPage() {
     try {
       const filename = await downloadCsv(definition.path, undefined, definition.filename);
       setMessage(`Exported ${filename}`);
-    } catch {
-      setMessage("Export failed. Please try again.");
+    } catch (error) {
+      const detail = error instanceof Error && error.message ? ` (${error.message})` : "";
+      setMessage(`Export failed${detail}. Please try again.`);
     } finally {
       setBusy(null);
     }

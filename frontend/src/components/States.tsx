@@ -35,8 +35,10 @@ export function EmptyState({
   icon?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center">
-      <Icon src={icon} className="h-10 w-10 opacity-70" />
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-full bg-slate-100">
+        <Icon src={icon} className="h-7 w-7 opacity-70" />
+      </span>
       <p className="text-sm font-semibold text-slate-700">{title}</p>
       {message ? <p className="max-w-md text-sm text-slate-500">{message}</p> : null}
       {action}

@@ -99,7 +99,7 @@ export interface BusinessBrief {
   id: number;
   business_ref: string;
   name: string;
-  sector: string;
+  sector: string | null;
   county: string;
   size_category: string;
   status: string;
@@ -109,7 +109,7 @@ export interface BusinessListItem {
   id: number;
   business_ref: string;
   name: string;
-  sector: string;
+  sector: string | null;
   county: string;
   size_category: string;
   status: string;
@@ -165,7 +165,7 @@ export interface Transaction {
   id: number;
   transaction_ref: string;
   external_ref?: string | null;
-  occurred_at: string;
+  occurred_at: string | null;
   amount: string;
   declared_amount?: string | null;
   sector?: string | null;

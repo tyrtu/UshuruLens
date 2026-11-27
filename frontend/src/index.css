@@ -7,19 +7,72 @@
     color-scheme: light;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-800;
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
   }
 
   /* Consistent, accessible focus treatment across the app. */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
   }
+
+  /*
+   * Page headings carry a slim navy-to-gold rule in the container gutter, giving every
+   * section a formal, records-office feel without shifting the heading text off the grid.
+   */
+  main h1 {
+    position: relative;
+  }
+
+  main h1::before {
+    content: "";
+    position: absolute;
+    left: -0.7rem;
+    top: 0.15em;
+    bottom: 0.15em;
+    width: 0.25rem;
+    border-radius: 9999px;
+    background-image: linear-gradient(180deg, #2a4c7d, #c49a2f);
+  }
+
+  /* Slim, unobtrusive scrollbars (secondary cue; content still scrolls normally). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    height: 10px;
+    width: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(203 213 225);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(148 163 184);
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
   }
 
   .card-pad {
@@ -27,25 +80,27 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium
-      transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium
+      transition-[background-color,box-shadow,color,transform] duration-150
+      active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply bg-brand-600 text-white hover:bg-brand-700;
+    @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800;
   }
 
   .btn-secondary {
-    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900;
   }
 
   .btn-danger {
-    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+    @apply border border-red-300 bg-white text-red-700 shadow-sm hover:bg-red-50;
   }
 
   .input {
-    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800
-      placeholder:text-slate-400 disabled:bg-slate-100;
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm
+      transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600
+      disabled:bg-slate-100 disabled:text-slate-500;
   }
 
   .label {
@@ -65,23 +120,53 @@
   }
 
   .table thead th {
-    @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold
-      uppercase tracking-wide text-slate-500;
+    @apply whitespace-nowrap border-b border-slate-300 bg-slate-50 px-3 py-2.5 text-[11px] font-semibold
+      uppercase tracking-[0.08em] text-slate-600;
   }
 
   .table tbody td {
-    @apply border-b border-slate-100 px-3 py-2 align-top text-slate-700;
+    @apply border-b border-slate-100 px-3 py-2.5 align-top text-slate-700;
+  }
+
+  .table tbody tr {
+    @apply transition-colors;
+  }
+
+  /* Zebra striping keeps wide rows scannable; hover stays the strongest cue. */
+  .table tbody tr:nth-child(even) {
+    @apply bg-slate-50/60;
   }
 
   .table tbody tr:hover {
-    @apply bg-slate-50;
+    @apply bg-brand-50/70;
+  }
+
+  .table tbody tr:last-child td {
+    @apply border-b-0;
   }
 
   .section-title {
-    @apply text-lg font-semibold text-slate-900;
+    @apply text-lg font-semibold tracking-tight text-slate-900;
+  }
+
+  /* Small uppercase eyebrow used above section titles and in the masthead. */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500;
   }
 
   .kpi-value {
     @apply text-2xl font-semibold tabular-nums text-slate-900;
+  }
+}
+
+@layer utilities {
+  /* Horizontal nav rows scroll on narrower desktops; hide the scrollbar chrome. */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
