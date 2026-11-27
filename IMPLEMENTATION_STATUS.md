@@ -324,6 +324,72 @@ Status: **complete (verified by frontend lint/tests/build)**
 
 ---
 
+## Post-MVP — UI polish & layout robustness
+
+Status: **complete (verified by frontend lint/tests/build)**
+
+Hardened the shell and shared components so nothing overflows off-screen, gets cut off, or
+displays incorrectly across widths (down to ~360px):
+
+- [x] Header (`Layout.tsx`): brand mark and right-hand controls are `shrink-0`; the primary nav
+      is a `min-w-0 overflow-x-auto` row with `shrink-0 whitespace-nowrap` links and hidden
+      scrollbar chrome (`no-scrollbar` utility in `index.css`) so it degrades gracefully instead
+      of pushing the layout wide; the user block truncates (`max-w-[12rem]`, `truncate` + `title`).
+- [x] `Modal.tsx`: dialog is a `max-h-[85vh]` flex column — the body scrolls
+      (`min-h-0 flex-1 overflow-y-auto`) while the header/footer stay fixed, so tall forms are
+      never cut off; footer wraps on narrow screens.
+- [x] `Dashboard.tsx`: chart grid items get `min-w-0` (the Recharts/`ResponsiveContainer`
+      overflow guard) alongside their bounded heights.
+- [x] `Login.tsx`: both `lg:grid-cols-2` children get `min-w-0` so the graphic/form columns
+      shrink correctly.
+- [x] `TransactionDetail.tsx`: field grids gained intermediate breakpoints
+      (`md:grid-cols-3`, `lg:grid-cols-4`) for smoother reflow.
+- [x] `Users.tsx`: table action buttons wrap (`flex flex-wrap`).
+- [x] Verified responsive/overflow patterns across pages: every `<table>` sits in an
+      `overflow-x-auto` wrapper; `Pagination` and cards are already responsive.
+
+---
+
+## Post-MVP — Realistic import (lenient CSV ingest, monthly returns, wider vocabulary)
+
+Status: **complete (verified: pytest 72, ruff, frontend lint/tests/build, live importer run)**
+
+Triggered by a real test upload of three source-format CSVs
+([`businesses.csv`](data/samples/businesses.csv), [`transactions.csv`](data/samples/transactions.csv),
+[`monthly_returns.csv`](data/samples/monthly_returns.csv)) that the importer rejected. The
+validated single-file test import is [`bulk_import.csv`](data/samples/bulk_import.csv). Three
+gaps were found and fixed so that
+realistic submissions are **accepted as-is** and any anomalies are surfaced later by the
+data-quality engine instead of blocking the import:
+
+- [x] **Single-file contract vs. three source files.** The importer expects one CSV with a
+      `record_type` column; the source was three files with different column names. A converter
+      merges them into one import-ready file, preserving blanks and original channel labels.
+- [x] **Missing schema coverage.** `Sector` gained `Healthcare` and `ICT`; a `MonthlyReturn`
+      entity + `ReturnSeed` + importer `return` support were added (returns are persisted via
+      `seed_service` and validated strictly like businesses).
+- [x] **Leniency policy.** Genuinely missing values are **kept as-is, never fabricated**:
+      `Business.sector` and `Transaction.occurred_at` are now nullable (migration
+      `24394f92345b`; up/down + `alembic check` verified). A blank sector/date is stored NULL and
+      reported by DQ01/DQ03 rather than rejecting the file. Only *structural* problems
+      (unknown refs, unparseable non-blank numbers, duplicate ids) remain all-or-nothing.
+- [x] **Null-safety across the stack.** Rule engine (`TxnRecord.occurred_at`/`BusinessRecord`
+      `sector`), R03 grouping, analysis loader, DQ checks (DQ03 missing-date finding, DQ07
+      guard), Pydantic schemas and the frontend types/rendering (`"—"`) all handle NULL.
+- [x] **Wider payment vocabulary.** `PaymentChannel` extended with real-world source-system
+      labels (`Bank`, `MobileMoney`, `POS`, `Invoice`) alongside `Cash`/`Card`/`Mobile`/
+      `Bank Transfer`/`Other`, so a realistic upload is not reported as an invalid category.
+- [x] Tests: `test_dq03_flags_missing_date`,
+      `test_csv_import_keeps_blank_business_sector_as_null`,
+      `test_csv_import_keeps_blank_transaction_date_as_null`.
+- [x] Docs: `docs/DATA.md` (field lists + import column reference incl. `return` rows and the
+      blank-value policy) and `docs/API.md` (import endpoint note).
+- [x] Verified live: the merged 3-file dataset (300 businesses, 11,747 transactions, 3,600
+      returns) imports cleanly through `build_dataset_from_csv`; its blanks are preserved and
+      accepted.
+
+---
+
 ## Remaining / out of scope here
 
 - Fresh-clone verification — **not run**: the repo is now initialized and pushed to
@@ -333,4 +399,3 @@ Status: **complete (verified by frontend lint/tests/build)**
   the compose file and the CI PostgreSQL job cover that path.
 - A stale duplicate build remains at the old fallback path
   (`c:\Users\user\Projects\Ushuru-Lens`); unused, safe to delete manually.
-

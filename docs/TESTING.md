@@ -18,8 +18,8 @@ container.
 
 | Layer | Tooling | Location | Count |
 | --- | --- | --- | --- |
-| Backend unit | pytest | `backend/app/tests/test_units.py` | 32 |
-| Backend integration (API) | pytest + FastAPI TestClient (httpx) | `backend/app/tests/test_api_e2e.py` | 26 |
+| Backend unit | pytest | `backend/app/tests/test_units.py` | 35 |
+| Backend integration (API) | pytest + FastAPI TestClient (httpx) | `backend/app/tests/test_api_e2e.py` | 41 |
 | Frontend unit / component | Vitest + Testing Library | `frontend/src/**/*.test.ts(x)` | 51 |
 | Browser end-to-end | Playwright (Chromium) | `frontend/e2e/` | 5 |
 
@@ -43,7 +43,7 @@ Lint / format (must stay clean in CI):
 .\.venv\Scripts\python.exe -m ruff format --check app migrations
 ```
 
-### `test_units.py` (32 tests)
+### `test_units.py` (35 tests)
 
 Pure logic, no HTTP and no database:
 
@@ -53,11 +53,11 @@ Pure logic, no HTTP and no database:
 - **Rule engine** — R01 (amount mismatch) and R04 (duplicate reference) fire on crafted inputs
   and stay silent otherwise; rule evaluation is **deterministic** for a fixed seed.
 - **Data-quality checks** — DQ01–DQ07 detect their target defects.
-- **CSV import** — builds a dataset from a valid file (deriving registration age, allowing blank
-  declared amounts), rejects the whole file on invalid rows / duplicate refs / a missing
-  `record_type` column / empty input, and slugifies import labels.
+- **CSV import** — builds datasets from business, transaction and monthly-return rows; derives
+  registration age, preserves valid missing values, rejects invalid rows / duplicate refs /
+  a missing `record_type` column / empty input, and slugifies import labels.
 
-### `test_api_e2e.py` (26 tests)
+### `test_api_e2e.py` (41 tests)
 
 Drives the real FastAPI app through `TestClient` against a temporary database seeded with a
 small synthetic dataset:
@@ -72,9 +72,10 @@ small synthetic dataset:
 - dataset endpoints and **idempotent** re-analysis (re-running preserves review state and
   creates no duplicate flags);
 - CSV exports: headers, provenance metadata block, and one `export.downloaded` audit entry each;
-- admin CSV import: creates + analyses a dataset, writes a `dataset.imported` audit entry, is
-  admin-only, requires confirmation, returns per-row errors without importing anything, replaces
-  the active dataset, and rejects references that already exist;
+- admin CSV import: creates + analyses datasets including monthly returns, writes a
+  `dataset.imported` audit entry, is admin-only, requires confirmation, returns per-row errors
+  without importing anything, replaces the active dataset, and rejects references that already
+  exist;
 - audit-log capture of review actions;
 - **regression guard**: flags span both transaction and business scopes, every flag carries a
   `business_ref`/`sector`, and the dashboard aggregations sum to the flags-list total.
