@@ -95,8 +95,7 @@ def filters(
         outcomes=_humanized([o.value for o in ReviewOutcome]),
         review_statuses=_humanized([s.value for s in ReviewStatus]),
         rule_codes=[
-            FilterOption(value=r.value, label=RULE_TITLES.get(r.value, r.value))
-            for r in RuleCode
+            FilterOption(value=r.value, label=RULE_TITLES.get(r.value, r.value)) for r in RuleCode
         ],
         dq_codes=_options(DQ_CHECK_ORDER),
         audit_actions=_options(audit_repo.distinct_actions(db)),

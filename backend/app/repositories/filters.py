@@ -28,6 +28,7 @@ def sector_condition(column, value: str | None):
         return column.is_(None)
     return column == value
 
+
 TRANSACTION_SORT_FIELDS = (
     "occurred_at",
     "amount",
