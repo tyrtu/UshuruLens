@@ -73,6 +73,17 @@ class Settings(BaseSettings):
             )
         return self
 
+    @model_validator(mode="after")
+    def _normalise_database_url(self) -> Settings:
+        # Managed hosts (Render, Heroku and others) hand out URLs without a driver, e.g.
+        # ``postgres://…``. SQLAlchemy cannot pick the installed psycopg 3 driver from those, so
+        # spell it out. URLs that already name a driver (and the SQLite fallback) are untouched.
+        for prefix in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(prefix):
+                self.database_url = "postgresql+psycopg://" + self.database_url[len(prefix) :]
+                break
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:

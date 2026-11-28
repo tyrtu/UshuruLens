@@ -158,6 +158,30 @@ Then open <http://localhost:8080>. The API container creates the schema, the dem
 synthetic dataset automatically on first start. Full instructions, configuration, migrations and
 troubleshooting are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
+## Deploying the demo
+
+The repository ships a [Render](https://render.com) blueprint, [`render.yaml`](render.yaml). It
+provisions the three pieces: managed PostgreSQL, the API (Docker) and the web app (static site).
+
+1. Push this repository to GitHub.
+2. On Render: **New → Blueprint**, choose the repository, and apply.
+3. The first API deploy applies migrations and seeds a synthetic dataset. That takes a few minutes
+   on a free instance, and the API answers `502` until it finishes — expected, not an error.
+4. Open the web service URL and sign in with the demo accounts below.
+
+**After the first deploy, check the two URLs.** Render derives hostnames from the service names
+but appends a random suffix if a name is already taken. The web app's `VITE_API_BASE` and the
+API's `USHURULENS_CORS_ORIGINS` must match the real URLs; if they differ, update both in the
+Render dashboard and redeploy.
+
+Worth knowing about the free tier:
+
+- Free PostgreSQL instances are removed roughly 30 days after creation. Any managed Postgres works
+  instead — point `USHURULENS_DATABASE_URL` at it (`postgres://…` is accepted and normalised).
+- Free web services sleep after about 15 minutes idle, so the next request is slow.
+- The deployed demo seeds a smaller dataset (150 businesses / 5,000 transactions) to keep the
+  first boot of a free instance quick. Raise `USHURULENS_DEFAULT_*` for a richer one.
+
 ## Demo accounts
 
 Clearly fake, local-only credentials (changeable via `.env`):

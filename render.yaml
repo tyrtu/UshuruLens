@@ -1,0 +1,72 @@
+# Render blueprint for the UshuruLens demonstration environment.
+#
+# https://render.com/docs/blueprint-spec
+#
+# Provisions three pieces:
+#   ushurulens-db    managed PostgreSQL
+#   ushurulens-api   the FastAPI backend (Docker)
+#   ushurulens-web   the React SPA (static site, served from Render's CDN)
+#
+# The web app is a static site, so it is a different origin from the API: the browser therefore
+# needs the API's full URL (VITE_API_BASE, baked in at build time) and the API needs the web
+# origin in its CORS allowlist (USHURULENS_CORS_ORIGINS). Render derives both hostnames from the
+# service names below, but appends a random suffix if a name is already taken — check both URLs
+# after the first deploy and update these values if they differ. See README "Deploying the demo".
+
+databases:
+  - name: ushurulens-db
+    databaseName: ushurulens
+    user: ushurulens
+    plan: free
+
+services:
+  - type: web
+    name: ushurulens-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: USHURULENS_ENVIRONMENT
+        value: production
+      - key: USHURULENS_DEBUG
+        value: "false"
+      # Render generates a strong value; the app refuses to start in production without one.
+      - key: USHURULENS_SECRET_KEY
+        generateValue: true
+      # Internal connection string. It has no driver, which the app normalises for SQLAlchemy.
+      - key: USHURULENS_DATABASE_URL
+        fromDatabase:
+          name: ushurulens-db
+          property: connectionString
+      - key: USHURULENS_CORS_ORIGINS
+        value: https://ushurulens-web.onrender.com
+      # Keeps the admin "reset demo data" feature usable in the deployed demo.
+      - key: USHURULENS_ALLOW_DEMO_RESET
+        value: "true"
+      # Free instances have a fraction of a CPU, so the first-boot seed is deliberately smaller
+      # than the local default (300 businesses / 10,000 transactions). Raise for a richer demo.
+      - key: USHURULENS_DEFAULT_BUSINESS_COUNT
+        value: "150"
+      - key: USHURULENS_DEFAULT_TRANSACTION_COUNT
+        value: "5000"
+
+  - type: web
+    name: ushurulens-web
+    runtime: static
+    rootDir: frontend
+    # --include=dev is explicit: the build runs `tsc -b`, and devDependencies are skipped
+    # whenever NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE
+        value: https://ushurulens-api.onrender.com/api/v1
+    routes:
+      # Client-side routing: unknown paths must reach the SPA, not a 404.
+      - type: rewrite
+        source: /*
+        destination: /index.html

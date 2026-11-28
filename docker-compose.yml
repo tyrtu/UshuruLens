@@ -45,12 +45,8 @@ services:
       USHURULENS_ALLOW_DEMO_RESET: "true"
     ports:
       - "8000:8000"
-    # Apply migrations, then create the demo accounts and (only if none exists) a synthetic
-    # dataset, so the app is usable as soon as it starts.
-    command: >
-      sh -c "python -m alembic upgrade head &&
-             python -m app.cli bootstrap &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    # Startup (migrations + demo data + uvicorn) comes from the image's CMD in
+    # backend/Dockerfile, so every Docker host shares one startup definition.
 
   web:
     build:

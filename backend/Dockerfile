@@ -27,5 +27,7 @@ USER appuser
 
 EXPOSE 8000
 
-# Default command: apply migrations, then serve the API.
-CMD ["sh", "-c", "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Default command: apply migrations, prepare demo data (idempotent), then serve the API.
+# PORT is honoured so the image also works on hosts that inject one (e.g. Render); it falls
+# back to 8000 for plain Docker and Compose.
+CMD ["sh", "-c", "python -m alembic upgrade head && python -m app.cli bootstrap && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

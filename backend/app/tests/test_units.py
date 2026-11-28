@@ -11,6 +11,7 @@ from decimal import Decimal
 
 import pytest
 
+from app.core.config import Settings
 from app.core.errors import ApiError
 from app.data_quality.checks import run_checks
 from app.rules.config import RuleThresholds
@@ -333,3 +334,21 @@ def test_build_import_label_is_slugged_and_unique() -> None:
         "My Demo (v2).CSV", datetime(2026, 11, 26, tzinfo=UTC)
     )
     assert label == "import-my-demo-v2-20261126T000000Z"
+
+
+# --------------------------------------------------------------------------- #
+# Configuration
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("prefix", ["postgres://", "postgresql://"])
+def test_settings_normalise_driverless_postgres_urls(prefix: str) -> None:
+    """Managed hosts hand out URLs without a driver; SQLAlchemy needs psycopg 3 spelled out."""
+    settings = Settings(database_url=f"{prefix}u:p@host:5432/db")
+    assert settings.database_url == "postgresql+psycopg://u:p@host:5432/db"
+
+
+def test_settings_leave_explicit_driver_and_sqlite_urls_untouched() -> None:
+    assert (
+        Settings(database_url="postgresql+psycopg://u:p@h/db").database_url
+        == "postgresql+psycopg://u:p@h/db"
+    )
+    assert Settings(database_url="sqlite:///./x.db").database_url == "sqlite:///./x.db"
