@@ -6,6 +6,7 @@ bootstrapping a freshly migrated database. It never exposes data over the networ
 Examples::
 
     python -m app.cli init-db                 # create tables + demo accounts
+    python -m app.cli bootstrap               # the above, plus a first dataset if none exists
     python -m app.cli seed --transactions 5000
     python -m app.cli analyze
     python -m app.cli reset --yes
@@ -34,6 +35,38 @@ def _cmd_init_db(_: argparse.Namespace) -> int:
         db.commit()
     print(f"Schema ready. Demo accounts created: {len(created)}.")
     print("Sign in with the configured demo credentials (see .env.example).")
+    return 0
+
+
+def _cmd_bootstrap(_: argparse.Namespace) -> int:
+    """Prepare a database for immediate use, without overwriting existing data.
+
+    Creates the schema and demo accounts, and seeds plus analyses a synthetic dataset only when
+    the database has no active dataset. Safe to run on every container start.
+    """
+    Base.metadata.create_all(engine)
+    config = GeneratorConfig(
+        seed=settings.default_seed,
+        business_count=settings.default_business_count,
+        transaction_count=settings.default_transaction_count,
+        window_months=settings.dataset_window_months,
+    )
+    with SessionLocal() as db:
+        created = seed_service.ensure_demo_users(db)
+        db.commit()
+        if seed_service.get_active_batch(db) is not None:
+            print(f"Schema ready. Demo accounts created: {len(created)}. Dataset already present.")
+            return 0
+        batch = seed_service.create_dataset(db, config=config)
+        run = analysis_service.run_analysis(db, batch=batch)
+        print(
+            f"Seeded dataset {batch.label}: {batch.counts.get('businesses')} businesses, "
+            f"{batch.counts.get('transactions')} transactions."
+        )
+        print(
+            f"Analysis run {run.id}: {run.flags_created} flags created, "
+            f"{run.dq_findings_created} data-quality findings."
+        )
     return 0
 
 
@@ -112,6 +145,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("init-db", help="Create tables and demo accounts.").set_defaults(
         func=_cmd_init_db
     )
+
+    sub.add_parser(
+        "bootstrap",
+        help="Create tables and demo accounts, then seed a dataset if none exists.",
+    ).set_defaults(func=_cmd_bootstrap)
 
     seed = sub.add_parser("seed", help="Generate and persist a synthetic dataset.")
     seed.add_argument("--seed", type=int, default=settings.default_seed)

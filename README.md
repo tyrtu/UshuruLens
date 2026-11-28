@@ -147,8 +147,15 @@ npm run dev
 
 Open <http://localhost:5173>. The Vite dev server proxies `/api` to the backend on `:8000`.
 
-Prefer Docker + PostgreSQL (the primary target)? Use `docker compose up --build`, then
-`docker compose exec api python -m app.cli seed`. Full instructions, configuration, migrations and
+Prefer Docker + PostgreSQL (the primary target)? One command brings up the database, the API and
+the web app:
+
+```powershell
+docker compose up --build
+```
+
+Then open <http://localhost:8080>. The API container creates the schema, the demo accounts and a
+synthetic dataset automatically on first start. Full instructions, configuration, migrations and
 troubleshooting are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Demo accounts
@@ -197,11 +204,11 @@ Strategy and coverage per layer: [docs/TESTING.md](docs/TESTING.md).
 
 ## Roadmap
 
-- Optional PostgreSQL-only deployment guide and container hardening.
+- TLS and reverse-proxy guidance for hosting the stack behind a public URL.
 - More rules and configurable thresholds via the UI.
 - Saved filter views for the audit log.
 - Accessibility audit and cross-browser E2E matrix.
 
 ## License
 
-No license is currently specified. Reuse and redistribution terms have not been defined.
+Released under the [MIT License](LICENSE).

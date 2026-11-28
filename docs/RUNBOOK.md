@@ -54,21 +54,29 @@ Sign in with a demo account (see §5).
 
 ---
 
-## 3. Quick start — Docker Compose (PostgreSQL, primary target)
+## 3. Quick start — Docker Compose (full stack, PostgreSQL)
 
-Requires Docker. `docker-compose.yml` starts PostgreSQL 16 and the API; the API container runs
-`alembic upgrade head` on start.
+Requires Docker. `docker-compose.yml` starts PostgreSQL 16, the API and the web app. The API
+container applies migrations and then runs `app.cli bootstrap`, which creates the demo accounts
+and — only when the database has no active dataset — seeds and analyses one. The stack is
+therefore usable the moment it starts, and restarting it never overwrites existing data.
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build
-# In another terminal, seed a synthetic dataset (with analysis):
-docker compose exec api python -m app.cli seed
+# → app  http://localhost:8080
+#   API  http://localhost:8000   (Swagger at /docs)
+#   db   localhost:5432          (db/user/password: ushurulens)
 ```
 
-API: `http://localhost:8000` · Postgres: `localhost:5432` (db/user/password `ushurulens`).
+The `web` container serves the built SPA and proxies `/api` and `/health` to the API, so the
+browser only ever talks to a single origin. No `VITE_API_BASE` is needed for this shape.
 
-Then run the frontend as in §2 and point it at the API (the default `/api/v1` proxy works).
+To regenerate the synthetic dataset at any time:
+
+```powershell
+docker compose exec api python -m app.cli seed
+```
 
 ---
 
@@ -109,12 +117,16 @@ All backend CLI commands run from `backend/`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.cli init-db     # create tables + demo accounts (idempotent)
+.\.venv\Scripts\python.exe -m app.cli bootstrap   # init-db + a first dataset, only if none exists
 .\.venv\Scripts\python.exe -m app.cli seed        # new synthetic dataset + analysis
 .\.venv\Scripts\python.exe -m app.cli seed --transactions 20000 --seed 7 --no-analyze
 .\.venv\Scripts\python.exe -m app.cli analyze     # (re)analyse the active dataset — idempotent
 .\.venv\Scripts\python.exe -m app.cli info        # active dataset + row counts
 .\.venv\Scripts\python.exe -m app.cli reset --yes # delete synthetic data (keeps users + audit)
 ```
+
+`bootstrap` is what container startup uses; unlike `seed` it never creates a second dataset if
+one already exists, so it is safe to run repeatedly.
 
 **Reset** is destructive and requires `--yes` *and* `USHURULENS_ALLOW_DEMO_RESET=true`.
 Re-running **`analyze` is safe**: flags are de-duplicated by a stable key and review state is

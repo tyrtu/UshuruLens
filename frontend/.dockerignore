@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+.vite/
+coverage/
+e2e/
+test-results/
+playwright-report/
+blob-report/
+.env
+.env.*
+!.env.example
+*.log
