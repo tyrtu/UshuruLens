@@ -206,8 +206,9 @@ Status: **complete (verified)**
       in-memory rate limit, SQLite caveats, explicit out-of-scope list.
 - [x] `docs/RUNBOOK.md` — prereqs, SQLite & Docker quick starts, config table, demo accounts,
       CLI ops, migrations, tests, troubleshooting table, 9-step manual E2E checklist.
-- [x] `docs/images/` — 9 screenshots captured from a live instance (login, dashboard,
-      transactions, flags, review-queue, data-quality, reports, audit-log, flag-detail).
+- [x] `docs/images/` — 15 screenshots captured from a live instance, in two uniform sizes:
+      laptop `docs/images/laptop/` (1440×900) and phone `docs/images/phone/` (390×844), each
+      including the login screen.
 - [x] CI: 4th job `frontend` added (node 22, `npm ci`, lint, test, build) alongside the
       ruff, SQLite and PostgreSQL jobs.
 - [x] `.env.example` files present for backend and frontend; no real secrets committed;

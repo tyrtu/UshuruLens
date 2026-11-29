@@ -30,15 +30,24 @@ portfolio/learning project, not a product.
 
 ## Screenshots
 
-| Dashboard | Flags |
-| --- | --- |
-| ![Dashboard](docs/images/dashboard.png) | ![Flags](docs/images/flags.png) |
+Laptop view (1440×900):
 
-| Flag detail (explainable) | Review queue |
+| Login | Dashboard |
 | --- | --- |
-| ![Flag detail](docs/images/flag-detail.png) | ![Review queue](docs/images/review-queue.png) |
+| ![Login](docs/images/laptop/login.png) | ![Dashboard](docs/images/laptop/dashboard.png) |
 
-More in [`docs/images/`](docs/images/) (login, transactions, data quality, reports, audit log).
+| Flags | Flag detail (explainable) |
+| --- | --- |
+| ![Flags](docs/images/laptop/flags.png) | ![Flag detail](docs/images/laptop/flag-detail.png) |
+
+Phone view (390×844):
+
+| Login | Dashboard | Flags | Review queue | Flag detail |
+| --- | --- | --- | --- | --- |
+| ![Login](docs/images/phone/login.png) | ![Dashboard](docs/images/phone/dashboard.png) | ![Flags](docs/images/phone/flags.png) | ![Review queue](docs/images/phone/review-queue.png) | ![Flag detail](docs/images/phone/flag-detail.png) |
+
+More laptop views — businesses, transactions, data quality, reports and the audit log — are in
+[`docs/images/laptop/`](docs/images/laptop/).
 
 ## Features
 
